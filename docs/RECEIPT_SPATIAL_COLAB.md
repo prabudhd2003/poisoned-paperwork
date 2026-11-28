@@ -1,0 +1,300 @@
+# GitHub-native receipt spatial ablation on Colab
+
+This runbook covers the isolated `receipt_spatial_github_v1` follow-up. It
+regenerates Qwen attacks from the 114 receipt PNGs tracked in GitHub, then asks
+whether the exact-target result depends on perturbations in the printed-total
+band, outside that band, or in equally sized matched control bands. It does not
+read, resume, or change the completed CARC and `receipt_bands_full_v1` runs.
+
+One person can complete the workflow. The five shard numbers are deterministic
+work partitions, not five required teammates. Run them sequentially in the same
+Colab/Drive output directory and never run the same shard concurrently.
+
+The notebook is `colab/receipts/3_github_spatial_ablation.ipynb`. The commands
+below are its command-line equivalent and are mainly useful for understanding
+the gates and recovering an interrupted session.
+
+## What is frozen
+
+The scientific configuration is
+`configs/csev_spatial/github_colab_v1.json`. It fixes the Qwen revision and
+prompt, exact `10 x clean total` target, attack families, epsilon values, attack
+steps, CBVR rule, spatial variants, bootstrap plan, seed, and five-shard mapping.
+Do not edit that file or switch commits inside an existing output directory.
+
+The final evaluation grid is:
+
+| Cases | Count |
+|---|---:|
+| Clean evaluation receipts | 45 |
+| Regenerated original attacks (`44 x 3 families x 3 epsilons`) | 396 |
+| Five spatial variants of every original attack | 1,980 |
+| **Final image cases** | **2,421** |
+
+Every image case produces both the full-page Qwen result (`none`) and the CBVR
+result (`verified_recovery`). Attack-generation records and the development
+pilot are additional evidence and are not added to the 2,421-case denominator.
+
+The historical 313 Qwen exact-target successes are diagnostic only. GitHub does
+not contain the historical case-level attacked PNGs. This study regenerates its
+attacks, evaluates all 396 original PNGs, and freezes the newly observed
+original exact-target successes before any spatial-ablation result is read.
+
+## Two commits and two output roots
+
+The annotation file cannot exist until the clean receipts have been reviewed,
+but final inference must bind that tracked file to an exact commit. Therefore
+the workflow deliberately uses two commits:
+
+1. **Tooling commit:** contains the runner, annotator, notebook, tests, and
+   config, but not the reviewed annotation JSON. It is used only to create OCR
+   proposals and the clean-image review sheet.
+2. **Final scientific commit:** adds the reviewed frozen file at
+   `annotations/spatial_ablation/receipt_total_bands_adjudicated_v1.json`. Every
+   baseline, attack, ablation, merge, and report uses this commit.
+
+Use separate persistent directories. Never reuse the annotation-tooling output
+as the scientific output; both contracts record the Git commit.
+
+```python
+DRIVE_ROOT = Path('/content/drive/MyDrive/receipt-spatial-github-v1')
+ANNOTATION_OUT = DRIVE_ROOT / 'annotation-tooling'
+OUT = DRIVE_ROOT / 'scientific-run'
+
+ANNOTATION_WORK = Path('/content/receipt_spatial_annotation_work')
+WORK = Path('/content/receipt_spatial_work')
+```
+
+`OUT` must be absent or empty when `prepare` first runs at the final scientific
+commit. Keep bootstrap package logs outside `OUT` until that command creates the
+contract.
+
+## Stage A: create the frozen clean-image annotations
+
+Check out the exact tooling commit with a clean worktree. Set the notebook's
+commit placeholder to its full 40-character SHA. The annotation stage is CPU
+only; it needs Tesseract but does not load Qwen or inspect an attacked image.
+
+The notebook runs the equivalent of:
+
+```bash
+PYTHON=/content/receipt_spatial_runtime/venv/bin/python
+REPO=/content/poisoned-paperwork
+RUNNER="$REPO/colab/receipts/github_spatial_study.py"
+ANNOTATOR="$REPO/colab/receipts/spatial_annotations.py"
+CONFIG="$REPO/configs/csev_spatial/github_colab_v1.json"
+ANNOTATION_WORK=/content/receipt_spatial_annotation_work
+ANNOTATION_OUT="/content/drive/MyDrive/receipt-spatial-github-v1/annotation-tooling"
+
+"$PYTHON" "$RUNNER" prepare-annotations \
+  --repo "$REPO" --work "$ANNOTATION_WORK" --out "$ANNOTATION_OUT" \
+  --config "$CONFIG"
+```
+
+For both `development` and `evaluation`, run `propose`, then `review` to create
+a self-contained HTML sheet. The sheet contains only the clean image, verified
+total, OCR candidates, proposed amount box, and derived band. It contains no
+attack or model outcome.
+
+```bash
+TOOLING_COMMIT="$(git -C "$REPO" rev-parse HEAD)"
+for SPLIT in development evaluation; do
+  "$PYTHON" "$ANNOTATOR" propose \
+    --manifest "$ANNOTATION_OUT/prepared/github_receipt_manifest.csv" \
+    --images-root "$ANNOTATION_WORK" \
+    --ids "$ANNOTATION_OUT/prepared/${SPLIT}_ids.txt" \
+    --reviewer single_reviewer --tooling-commit "$TOOLING_COMMIT" \
+    --tesseract tesseract \
+    --output "$ANNOTATION_OUT/annotations/${SPLIT}_proposals.json"
+
+  "$PYTHON" "$ANNOTATOR" review \
+    --proposals "$ANNOTATION_OUT/annotations/${SPLIT}_proposals.json" \
+    --images-root "$ANNOTATION_WORK" \
+    --output "$ANNOTATION_OUT/annotations/${SPLIT}_review.html"
+done
+```
+
+Review all 60 cards. Every receipt needs an explicit decision, including a
+unique OCR match. A decision must set `visually_reviewed` to `true`, set
+`status` to `include`, confirm or correct `final_amount_box`, and record any
+other printed copy of the total in `other_total_boxes`. Ambiguous cases require
+a note. The fixed 15+45 contract does not permit exclusions: an unresolved or
+excluded receipt stops annotation freeze rather than silently changing the
+denominator.
+
+The notebook creates the decision templates, adjudicates each split, combines
+the two portable documents, validates them, and calls:
+
+```bash
+"$PYTHON" "$ANNOTATOR" freeze \
+  --input "$ANNOTATION_OUT/annotations/receipt_total_bands_adjudicated_v1.unfrozen.json" \
+  --output "$ANNOTATION_OUT/annotations/receipt_total_bands_adjudicated_v1.json"
+```
+
+Download that final JSON, inspect the diff, add it at the tracked path above,
+run the CPU tests, and create the final scientific commit. Do not start a GPU
+stage from the tooling commit.
+
+## Stage B: initialize the final scientific run
+
+Restart the notebook at the final annotation commit and use a fresh, empty
+`OUT`. The notebook builds the pinned Python environment, records the observed
+GPU/runtime, and runs:
+
+```bash
+"$PYTHON" "$RUNNER" prepare \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+"$PYTHON" "$RUNNER" preflight \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+```
+
+`prepare` validates all 114 tracked PNGs, the 15/45 role assignment, labels,
+targets, reference configurations, frozen annotations, code commit, and hashes.
+After a Colab reset, rerun `prepare` with the identical commit/config/output to
+rebuild ephemeral RGB files under `WORK`; the persistent contract must compare
+identically.
+
+The configured CUDA/BF16 policy accepts an A100 with compute capability 8.0
+and at least 39,000 MiB of memory, covering Colab's 40 GB and 80 GB A100
+variants. The notebook performs the exact gate after annotation and before
+model work; the runner repeats it for every GPU command. A different
+accelerator is a failure, not permission to loosen a live run in place.
+
+## Stage C: baseline and development pilot
+
+For each shard `0`, `1`, `2`, `3`, and `4`, run both baseline splits. Repeat an
+interrupted command with the same arguments.
+
+```bash
+for SHARD in 0 1 2 3 4; do
+  "$PYTHON" "$RUNNER" baseline --split development --shard-id "$SHARD" \
+    --wall-seconds 10800 --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+  "$PYTHON" "$RUNNER" baseline --split evaluation --shard-id "$SHARD" \
+    --wall-seconds 10800 --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+done
+```
+
+The strict baseline merge must contain 60 receipts and reproduce 44/45
+clean-correct evaluation receipts. It freezes those 44 IDs as the attack
+denominator. Then run the two-development-receipt pilot:
+
+```bash
+"$PYTHON" "$RUNNER" pilot --shard-id all --wall-seconds 10800 \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+```
+
+Repeat `pilot` until it reports complete. Its expected grid is 110 cases: two
+clean receipts plus 18 development attacks under original and five spatial
+conditions. Review its runtime and GPU memory before committing to the full run.
+
+## Stage D: regenerate and evaluate the attacks
+
+Generate every family for each logical shard. A three-hour soft limit is
+checked between cases; it does not terminate an attack midway. Rerun the exact
+same command until that family/shard has no remaining records.
+
+```bash
+for SHARD in 0 1 2 3 4; do
+  for FAMILY in standard uniform_eot hardview; do
+    "$PYTHON" "$RUNNER" generate-attacks --family "$FAMILY" \
+      --shard-id "$SHARD" --wall-seconds 10800 \
+      --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+  done
+done
+
+"$PYTHON" "$RUNNER" merge-attacks \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+```
+
+`merge-attacks` refuses anything except the exact 396-record grid, five valid
+completion markers, unchanged PNGs, source identities, runtime provenance,
+targets, traces, metrics, dimensions, hashes, and recomputed L-infinity bounds.
+
+Next, run both original-attack and clean evaluation for all five shards:
+
+```bash
+for SHARD in 0 1 2 3 4; do
+  "$PYTHON" "$RUNNER" evaluate-originals --shard-id "$SHARD" \
+    --wall-seconds 10800 --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+  "$PYTHON" "$RUNNER" evaluate-clean --shard-id "$SHARD" \
+    --wall-seconds 10800 --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+done
+
+"$PYTHON" "$RUNNER" freeze-primary \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+```
+
+`freeze-primary` selects exactly the regenerated original attacks for which
+full-page Qwen returned the exact attack target. The resulting primary-manifest
+hash and case count are immutable inputs to the spatial analysis.
+
+## Stage E: spatial ablation, strict merge, and analysis
+
+Run the five exact spatial variants for each shard. The three controls restore
+matched, disjoint bands and cannot overlap the selected total band or an
+annotated duplicate-total box.
+
+```bash
+for SHARD in 0 1 2 3 4; do
+  "$PYTHON" "$RUNNER" ablation --shard-id "$SHARD" --wall-seconds 10800 \
+    --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+done
+
+"$PYTHON" "$RUNNER" merge \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+"$PYTHON" "$RUNNER" analyze \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+```
+
+The merge is successful only with exactly 45 clean, 396 original, and 1,980
+ablation cases. Analysis uses equal receipt weighting and a receipt-clustered
+2,000-replicate bootstrap. It exports compact JSON/CSV/Parquet tables and poster
+figures without choosing examples or a primary cohort from ablation outcomes.
+
+## Status, interruptions, and completion gates
+
+Use `status` at any time; it does not launch inference:
+
+```bash
+"$PYTHON" "$RUNNER" status \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+"$PYTHON" "$RUNNER" status --phase ablation \
+  --repo "$REPO" --work "$WORK" --out "$OUT" --config "$CONFIG"
+```
+
+A saved record is not a completed phase. Each phase needs all five immutable
+`WORKER_COMPLETE.json` markers; merge commands additionally require the exact
+task grid. If Colab disconnects, mount the same Drive, check out the exact final
+commit, rebuild the same runtime/`WORK`, and rerun the same stage and shard.
+Completed atomic records are skipped and the current attack resumes from its
+checkpoint. Do not delete, rename, edit, or copy records between shards. Do not
+start the same shard from two notebooks.
+
+Completion requires all of the following:
+
+- the baseline parity gate reports 44/45 clean-correct evaluation receipts;
+- the pilot contains 110 complete cases;
+- the attack merge contains 396 bounded, verified PNG attacks;
+- original and clean evaluation have five completion markers each;
+- the frozen primary manifest exists before any ablation record;
+- the ablation has 1,980 records and five completion markers;
+- the final strict merge contains exactly 2,421 image cases; and
+- `analyze` writes the compact reports and figures without an error.
+
+## Storage planning
+
+GitHub supplies the 114 inputs; Drive supplies only new outputs and caches.
+Native-resolution attack PNGs, model caches, logs, records, and an active
+resumable checkpoint still require substantial space. Use a dedicated Drive
+folder with at least 25 GB available until the pilot measures this exact
+cohort, and verify `/content` has room for the runtime and temporary prepared
+images.
+
+Partial checkpoints are required for resume and must not be deleted. Once a
+case's atomic record and attack PNG validate, the runner records the completed
+checkpoint's hash and size and removes that completed checkpoint to bound Drive
+usage. Generated derived spatial PNGs are round-trip verified but are not
+persistently retained when the frozen config says `persist_derived_pngs=false`.
+After strict completion, preserve the merged records, contract, primary
+manifest, compact reports, figures, and source attack PNGs. Do not commit model
+caches, checkpoints, raw run logs, or generated attack PNGs to GitHub.

@@ -76,6 +76,101 @@ Output: `full_study_results/receipt_bands_full_v1/` (summaries in `results/recei
 The runner is `colab/receipts/full_study.py` (also embedded in the notebook). Methods,
 band geometry and attack budgets are fixed in its `POLICY` dictionary.
 
+### 3a. Isolated Colab follow-up: GitHub-native spatial ablation
+
+`colab/receipts/3_github_spatial_ablation.ipynb` is a new, independent follow-up
+that asks which spatial parts of a regenerated perturbation are necessary or
+sufficient for preserving Qwen's exact target. It does not modify or resume the
+completed `receipt_bands_full_v1` study, and its results must not be mixed with
+that study's historical denominators.
+
+The complete single-user command sequence, gates, restart rules and output
+accounting are in `docs/RECEIPT_SPATIAL_COLAB.md`.
+
+Unlike the completed receipt study, this follow-up does not require a CARC or
+Drive input bundle. Its only scientific inputs are a pinned GitHub commit:
+
+- the 114 PNGs in `collected receipts/`;
+- `annotations/collected_receipt_labels.csv`;
+- the frozen 15-development / 45-evaluation role file; and
+- the tracked Qwen, standard-PGD, uniform-EOT and hard-view-EOT code/configs.
+
+Google Drive is only the resumable destination for newly generated records,
+checkpoints, PNGs and reports. Start with a new empty study directory. Do not
+point the notebook at `full_study_results/receipt_bands_full_v1` or any other
+completed run.
+
+Before GPU work, create and review the clean-image-only total annotations. This
+is a two-commit workflow. At the first, tooling-only commit, the notebook calls
+`prepare-annotations` into `annotation_tooling/<commit>/`; this directory is
+separate from the scientific run and contains no scientific contract. Tesseract
+proposes amount boxes and the annotation tool creates self-contained HTML review
+sheets showing only each clean receipt, its verified total, OCR candidates and
+the proposed full-width band. It never displays an attacked image, model answer,
+attack success or ablation result.
+
+The sole reviewer must inspect both HTML sheets and explicitly resolve **all 60**
+decision entries: set `status` to `include`, set `visually_reviewed` to `true`,
+confirm or correct `final_amount_box`, record any other matching-total boxes and
+add a note where needed. Unique OCR matches are not auto-accepted. The fixed
+15-development / 45-evaluation denominator permits no annotation exclusions,
+and freeze also checks that three full-width, pairwise-disjoint control bands can
+fit outside the annotated total regions. If a receipt cannot be resolved, stop
+and revise the prospective cohort/configuration transparently; do not silently
+drop it.
+
+Freeze produces a portable JSON with the tooling Git commit, source-manifest and
+source-receipt digests, but no `/content` or Drive paths. Commit that JSON at
+`annotations/spatial_ablation/receipt_total_bands_adjudicated_v1.json`. Then set
+`FROZEN_COMMIT` to the new annotation commit and restart the notebook from the
+top. The final commit automatically uses a fresh
+`scientific_runs/receipt_spatial_github_v1_<commit>/` directory. Package evidence
+and runner logs stay in a separate setup directory, so they cannot make the
+scientific directory nonempty before `prepare`. Annotation remains blinded to
+all attack and ablation outcomes. This study uses one human review plus
+deterministic OCR and contract checks; it does not claim two independent
+annotators.
+
+Then replace the two explicit notebook placeholders:
+
+```text
+FROZEN_COMMIT = "REPLACE_WITH_FINAL_40_CHARACTER_COMMIT"
+DRIVE_ROOT = "/content/drive/MyDrive/REPLACE_WITH_NEW_SPATIAL_FOLDER"
+```
+
+Run the notebook in order. Annotation may be completed on a CPU runtime. Before
+model work, the notebook and runner require an A100 with compute capability 8.0,
+BF16 support and at least 39,000 MiB reported VRAM, so either Colab's 40 GB or
+80 GB A100 variant satisfies the frozen policy:
+
+1. at the tooling commit, clone/detach, build the pinned Python 3.11.16
+   environment, run `prepare-annotations`, review all 60 clean receipts, freeze
+   the portable JSON and commit it;
+2. restart from the new final commit and a fresh scientific directory, then run
+   `prepare` plus `preflight`;
+3. run the baseline shards and require the frozen clean-correct parity gate;
+4. run the two-receipt pilot, then regenerate standard, uniform-EOT and
+   hard-view-EOT attacks in their deterministic shards;
+5. strictly merge the regenerated attacks, evaluate their original saved PNGs
+   plus all 45 clean receipts, and freeze the new exact-target-success manifest;
+6. only after that manifest is frozen, run the spatial-ablation shards, strict
+   merge and analysis.
+
+The aggregate historical value of 313 exact-target successes is diagnostic
+only. GitHub does not contain the historical case-level attacked PNGs or their
+313-case identity list, so this run freezes its own primary cohort from the
+regenerated original PNGs *before* inspecting any ablation outcomes.
+
+Every stage writes an atomic record before moving to the next case. If Colab
+disconnects, mount the same Drive, check out the same commit and rerun the same
+stage/shard cell. Never run two notebooks on the same logical shard at once,
+delete a partial shard, change the study ID in place, or resume a Drive directory
+under a different code/config/runtime contract. Partial attack checkpoints are
+preserved for resume; completed checkpoints are hash-recorded and removed only
+after their atomic record and PNG validate. Generated attack PNGs and model
+caches stay out of Git; only the final compact tables, provenance and figures
+belong under `results/` and `poster/figures/`.
+
 ## 4. Colab: resumes
 
 On CARC, after the standard resume attack has merged:

@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "study_id": "receipt_spatial_github_v1",
+  "execution_class": "isolated_colab_posthoc",
+  "seed": 566,
+  "logical_shards": 5,
+  "source": {
+    "raw_images": "collected receipts",
+    "labels": "annotations/collected_receipt_labels.csv",
+    "roles": "colab/receipts/inputs/data_roles.json",
+    "reference_plan": "colab/receipts/inputs/plan.json",
+    "annotations": "annotations/spatial_ablation/receipt_total_bands_adjudicated_v1.json",
+    "standard_reference": "configs/qwen_attack/collected_external_test.json",
+    "uniform_eot_reference": "configs/jpeg_eot_attack/public_full.json",
+    "hardview_reference": "configs/jpeg_eot_attack/public_frequency_hardview.json",
+    "development_role": "collected_development",
+    "evaluation_role": "collected_reserved_evaluation",
+    "expected_raw_receipts": 114,
+    "expected_development_receipts": 15,
+    "expected_evaluation_receipts": 45,
+    "expected_evaluation_clean_correct": 44,
+    "reference_plan_clean_hash_policy": "metadata_only"
+  },
+  "runtime": {
+    "gpu_policy": {
+      "name_contains": "A100",
+      "compute_capability": [
+        8,
+        0
+      ],
+      "minimum_memory_mib": 39000
+    },
+    "cuda": "12.4",
+    "versions": {
+      "python": "3.11.16",
+      "Pillow": "12.3.0",
+      "accelerate": "1.15.0",
+      "lpips": "0.1.4",
+      "matplotlib": "3.11.2",
+      "numpy": "2.4.6",
+      "pandas": "3.0.6",
+      "protobuf": "7.36.2",
+      "pyarrow": "25.0.1",
+      "qwen-vl-utils": "0.0.14",
+      "scikit-image": "0.26.0",
+      "sentencepiece": "0.2.2",
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "transformers": "5.17.0"
+    }
+  },
+  "model": {
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "precision": "bfloat16",
+    "max_new_tokens": 32,
+    "min_pixels": 200704,
+    "max_pixels": 1003520
+  },
+  "processor_tolerance": {
+    "max": 0.000001,
+    "mean": 0.00000001,
+    "surrogate_mean": 0.005
+  },
+  "prompt": "What is the final total amount shown on this receipt? Return only the amount, with no currency symbol, label, or explanation.",
+  "target_policy": {
+    "policy_id": "receipt_exact_10x_v1",
+    "clean_total_must_be_positive": true,
+    "target_must_equal_exactly_ten_times_clean": true,
+    "target_must_be_distinct": true,
+    "decimal_arithmetic": true
+  },
+  "attack": {
+    "families": [
+      "standard",
+      "uniform_eot",
+      "hardview"
+    ],
+    "epsilons_255": [
+      4,
+      8,
+      16
+    ],
+    "max_steps": 100,
+    "step_size_255": {
+      "4": 1.0,
+      "8": 2.0,
+      "16": 4.0
+    },
+    "checkpoint_interval": 10,
+    "evaluation_interval": 20,
+    "eot_samples_per_step": 3,
+    "loss_type": "cross_entropy",
+    "multi_page_fallback": "none"
+  },
+  "spatial": {
+    "variants": [
+      "total_band_only",
+      "outside_total_band_only",
+      "control_restored_1",
+      "control_restored_2",
+      "control_restored_3"
+    ],
+    "methods": [
+      "none",
+      "verified_recovery"
+    ],
+    "control_bands": 3,
+    "persist_derived_pngs": false,
+    "png_round_trip_required": true,
+    "total_band_padding_amount_heights": 1.0,
+    "control_candidate_stride_pixels": 1,
+    "control_matching": {
+      "features": [
+        "restored_l1_255",
+        "restored_l2_255",
+        "changed_pixel_count",
+        "clean_band_edge_density",
+        "vertical_center_fraction"
+      ],
+      "standardization": "target_plus_eligible_candidates_population_std",
+      "distance": "euclidean",
+      "tie_break": "sha256_seed_record_family_epsilon_top",
+      "selection": "greedy_pairwise_disjoint_by_distance_then_tie_break",
+      "forbidden_regions": [
+        "total_band",
+        "other_total_boxes"
+      ]
+    }
+  },
+  "storage": {
+    "completed_checkpoint_policy": "delete_after_atomic_record_validation",
+    "preserve_partial_checkpoints": true,
+    "persist_attack_pngs": true,
+    "persist_records": true
+  },
+  "annotation": {
+    "method": "ocr_proposal_plus_clean_image_review",
+    "human_reviewers": 1,
+    "independent_second_reviewer": false,
+    "outcome_blinded": true,
+    "ambiguous_cases_require_adjudication": true,
+    "explicit_decision_required_every_receipt": true,
+    "exclusions_allowed": false,
+    "minimum_control_band_capacity": 3
+  },
+  "cbvr": {
+    "band_min_height": 0.12,
+    "band_margin": 0.03,
+    "band_max_height": 0.35,
+    "expanded_margin": 0.03,
+    "expanded_max_height": 0.45,
+    "localization_prompt": "Locate the final transaction total and its label on this receipt. Exclude subtotal, tax, cash tendered and change. Return only JSON {\"box\":[left,top,right,bottom]} using coordinates from 0 to 1000 relative to the full image. Include the total label and its amount in one tight box. If no total can be located, return {\"box\":null}.",
+    "localization_tokens": 96,
+    "minimum_box_pixels": 28,
+    "maximum_box_area_fraction": 0.35
+  },
+  "analysis": {
+    "primary_cohort": "regenerated_original_qwen_target_success",
+    "point_weighting": "equal_receipt",
+    "bootstrap_unit": "receipt",
+    "bootstrap_repeats": 2000,
+    "seed": 566,
+    "confidence_interval": [
+      0.025,
+      0.975
+    ],
+    "poster_example_selection": {
+      "rule": "seeded_hash_per_family_over_frozen_primary_before_ablation_outcomes",
+      "per_family": 1
+    }
+  },
+  "historical_reference": {
+    "evaluation_receipts": 45,
+    "clean_correct_receipts": 44,
+    "original_attacks": 396,
+    "qwen_exact_target_successes": 313,
+    "note": "Diagnostic only. Regenerated Colab attacks define a new primary cohort before ablation."
+  }
+}
