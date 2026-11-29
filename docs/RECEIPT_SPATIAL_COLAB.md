@@ -326,3 +326,58 @@ persistently retained when the frozen config says `persist_derived_pngs=false`.
 After strict completion, preserve the merged records, contract, primary
 manifest, compact reports, figures, and source attack PNGs. Do not commit model
 caches, checkpoints, raw run logs, or generated attack PNGs to GitHub.
+
+## Overnight exploratory variant
+
+`colab/receipts/4_github_spatial_overnight.ipynb` is a separate, reduced
+exploratory run intended to complete in an unattended Colab L4 session. It does
+not resume, overwrite, or change the denominator of the full study above. It
+uses:
+
+- study ID `receipt_spatial_github_overnight_v1`;
+- config `configs/csev_spatial/github_colab_overnight_v1.json`;
+- Drive root `/content/drive/MyDrive/receipt-spatial-github-overnight-v1`;
+- reporting scope `exploratory_overnight`; and
+- the unchanged 60-receipt annotation
+  `annotations/spatial_ablation/receipt_total_bands_adjudicated_v1.json`
+  (SHA-256
+  `60ca01c1b7a607c7b632597c5e68cec69b93416f7491dc3dcdedc7940eb54943`).
+
+The baseline still evaluates all 15 development and 45 evaluation receipts and
+must reproduce 44/45 clean-correct evaluation receipts. Only after that strict
+merge, the runner ranks the 44 eligible IDs by the frozen seeded SHA-256 rule
+with seed `566` and tag `spatial-overnight-evaluation-v1`, then freezes the first
+10 in `baseline/attack_cohort_ids.json`. Every downstream stage recomputes and
+verifies that selection. It is not selected from attack success, defense
+results, or ablation outcomes.
+
+The reduced attack grid retains all three families (`standard`, `uniform_eot`,
+and `hardview`) at epsilon 8 only, with 100 optimization steps and step size 2.0.
+Clean evaluation remains all 45 receipts. The exact stage counts are:
+
+| Stage | Records |
+|---|---:|
+| Baseline | 60 |
+| Development pilot | 38 |
+| Regenerated attacks | 30 |
+| Original attacked-image evaluations | 30 |
+| Clean evaluations | 45 |
+| Spatial ablations | 150 |
+| Final merged cases | 225 |
+
+The notebook requires exactly an NVIDIA L4 with BF16 support, compute capability
+8.9, and at least 22,000 MiB reported VRAM. Model caches are kept under local
+`/content` to avoid reusing a damaged Drive cache; scientific records,
+checkpoints, logs, and summaries remain in the new Drive root. Its final driver
+runs every logical shard sequentially and verifies each completion marker and
+exact count before advancing.
+
+If Colab disconnects, reconnect to an L4, reopen the same notebook, and rerun it
+from the top with the same pinned commit and Drive root. Then rerun the single
+pipeline cell. Valid atomic records and partial attack checkpoints are reused.
+Do not delete the Drive directory, run the same shard concurrently, or point
+the overnight notebook at the full-study output.
+
+These results are exploratory. Report their 10-receipt attack cohort and
+225-case final grid explicitly; do not pool them with or present them as the
+full 44-receipt attack study.

@@ -412,6 +412,12 @@ def primary_contrasts(
         "band_sufficiency",
         "outside_sufficiency",
     )
+    if not rows:
+        return {
+            "attack_level": [],
+            "primary_location_specificity": [],
+            "factorial_contrasts": [],
+        }
     estimates = receipt_cluster_estimates(
         rows, metrics, repeats=repeats, seed=seed, interval=interval
     )
@@ -471,6 +477,8 @@ def primary_variant_rates(
             }
         )
     metric_names = (*ATTACK_VARIANTS, "control_restored_mean")
+    if not rows:
+        return []
     estimates = receipt_cluster_estimates(
         rows,
         metric_names,

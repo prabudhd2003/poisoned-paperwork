@@ -271,6 +271,28 @@ def test_complete_analysis_tables_and_zero_cbvr_target_denominator():
     assert cbvr_localization_summary(records) == result["cbvr_localization"]
 
 
+def test_analysis_preserves_all_attack_tables_when_primary_cohort_is_empty():
+    records = toy_records()
+    for value in records:
+        if value["variant"] == "original":
+            value["methods"]["none"] = method("10.00")
+    frozen_primary = primary(records)
+    assert frozen_primary["case_count"] == 0
+    result = analyze_spatial_records(
+        records,
+        frozen_primary,
+        {"bootstrap_repeats": 100, "seed": 566},
+    )
+    assert result["attack_level"] == []
+    assert result["primary_location_specificity"] == []
+    assert result["factorial_contrasts"] == []
+    assert result["primary_variant_target_rates"] == []
+    assert result["all_attack_transitions"]
+    assert result["family_epsilon_exploratory"]
+    assert result["cbvr_outcomes"]
+    assert result["control_balance"]
+
+
 def test_cbvr_localization_summary_reports_missing_regions():
     records = toy_records()
     clean = next(value for value in records if value["variant"] == "clean")

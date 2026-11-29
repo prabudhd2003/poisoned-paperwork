@@ -4,7 +4,7 @@ import json
 import os
 import sys
 import time
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from pathlib import Path
 
 import pytest
@@ -25,7 +25,9 @@ def _write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def _fixture_repo(tmp_path):
+def _fixture_repo(
+    tmp_path, *, config_name="configs/csev_spatial/github_colab_v1.json"
+):
     repo = tmp_path / "repo"
     images = repo / "collected receipts"
     labels = repo / "annotations/collected_receipt_labels.csv"
@@ -94,7 +96,7 @@ def _fixture_repo(tmp_path):
     )
     _write_json(plan_path, {"development": [], "evaluation": documents})
     config = json.loads(
-        (ROOT / "configs/csev_spatial/github_colab_v1.json").read_text()
+        (ROOT / config_name).read_text()
     )
     _write_json(config_path, config)
     for key in (
@@ -164,8 +166,16 @@ def _fixture_repo(tmp_path):
     return repo, config_path, development, evaluation
 
 
-def _prepared_study(tmp_path, monkeypatch, commit="e" * 40):
-    repo, config_path, development, evaluation = _fixture_repo(tmp_path)
+def _prepared_study(
+    tmp_path,
+    monkeypatch,
+    commit="e" * 40,
+    *,
+    config_name="configs/csev_spatial/github_colab_v1.json",
+):
+    repo, config_path, development, evaluation = _fixture_repo(
+        tmp_path, config_name=config_name
+    )
     work, out = tmp_path / "work", tmp_path / "out"
     study.prepare_inputs(
         repo=repo,
@@ -277,6 +287,21 @@ def _fake_native_attack(
         "all_defenses_success": True,
         "defense_success_fraction": 1.0,
     }
+
+
+def _install_fake_attack_modules(monkeypatch):
+    package = ModuleType("attacks")
+    package.__path__ = []
+    qwen = ModuleType("attacks.qwen")
+    qwen.clear_rope = lambda _model: None
+    qwen.attack = _fake_native_attack
+    jpeg_eot = ModuleType("attacks.jpeg_eot")
+    jpeg_eot.attack = _fake_native_attack
+    package.qwen = qwen
+    package.jpeg_eot = jpeg_eot
+    monkeypatch.setitem(sys.modules, "attacks", package)
+    monkeypatch.setitem(sys.modules, "attacks.qwen", qwen)
+    monkeypatch.setitem(sys.modules, "attacks.jpeg_eot", jpeg_eot)
 
 
 def test_canonical_decimal_target_policy():
@@ -459,6 +484,95 @@ def test_expected_counts_and_task_plans(tmp_path):
     )
 
 
+def test_overnight_counts_and_seeded_clean_correct_attack_selection():
+    config = study.load_config(
+        ROOT / "configs/csev_spatial/github_colab_overnight_v1.json"
+    )
+    assert study.expected_counts(config) == {
+        "baseline": 60,
+        "pilot": 38,
+        "attacks": 30,
+        "originals": 30,
+        "clean": 45,
+        "ablation": 150,
+        "evaluation_total": 225,
+    }
+    with pytest.raises(ValueError, match="frozen attack cohort"):
+        study.expected_counts(config, attack_receipts=44)
+    baseline_correct = [
+        f"collected_receipts/external_test/c{index:05d}"
+        for index in range(15, 59)
+    ]
+    selected = study.select_attack_evaluation_ids(config, baseline_correct)
+    assert selected == [
+        "collected_receipts/external_test/c00039",
+        "collected_receipts/external_test/c00036",
+        "collected_receipts/external_test/c00033",
+        "collected_receipts/external_test/c00035",
+        "collected_receipts/external_test/c00034",
+        "collected_receipts/external_test/c00049",
+        "collected_receipts/external_test/c00046",
+        "collected_receipts/external_test/c00019",
+        "collected_receipts/external_test/c00028",
+        "collected_receipts/external_test/c00052",
+    ]
+    attacks = study.attack_tasks(selected, config)
+    assert len(attacks) == 30
+    assert {task["family"] for task in attacks} == {
+        "standard",
+        "uniform_eot",
+        "hardview",
+    }
+    assert {task["epsilon"] for task in attacks} == {8}
+    assert len(study.ablation_tasks(selected, config)) == 150
+    development = [f"d{index}" for index in range(2)]
+    assert len(study.pilot_tasks(development, config)) == 38
+
+
+def test_overnight_config_rejects_cohort_and_epsilon_drift(tmp_path):
+    source = json.loads(
+        (ROOT / "configs/csev_spatial/github_colab_overnight_v1.json").read_text()
+    )
+    changes = (
+        ("attack_selection", "policy", "another_policy"),
+        ("attack_selection", "tag", "another_tag"),
+        ("attack_selection", "count", 11),
+        ("reporting_scope", None, "confirmatory"),
+        ("attack", "epsilons_255", [4, 8]),
+        ("attack", "step_size_255", {"8": 1.0}),
+    )
+    for index, (section, field, replacement) in enumerate(changes):
+        changed = json.loads(json.dumps(source))
+        if field is None:
+            changed[section] = replacement
+        else:
+            changed[section][field] = replacement
+        path = tmp_path / f"overnight_drift_{index}.json"
+        _write_json(path, changed)
+        with pytest.raises(ValueError, match="drifted"):
+            study.load_config(path)
+
+
+def test_overnight_projects_only_epsilon_eight_from_attack_references(
+    tmp_path, monkeypatch
+):
+    frozen, _, _ = _prepared_study(
+        tmp_path,
+        monkeypatch,
+        config_name="configs/csev_spatial/github_colab_overnight_v1.json",
+    )
+    for family in frozen.config["attack"]["families"]:
+        projected = frozen.family_config(family)
+        assert projected["attack"]["epsilons_255"] == [8]
+        assert projected["attack"]["step_size_255"] == {"8": 2.0}
+    reference = frozen.paths["uniform_eot_reference"]
+    changed = json.loads(reference.read_text())
+    changed["attack"]["step_size_255"]["8"] = 2.5
+    _write_json(reference, changed)
+    with pytest.raises(RuntimeError, match="step_size_255"):
+        frozen.family_config("uniform_eot")
+
+
 def test_prepare_and_preflight_use_only_github_sources(tmp_path, monkeypatch):
     repo, config_path, development, evaluation = _fixture_repo(tmp_path)
     work, out = tmp_path / "work", tmp_path / "out"
@@ -573,6 +687,7 @@ def test_atomic_immutable_write_rejects_drift(tmp_path):
 def test_baseline_gpu_workflow_resumes_and_enforces_44_of_45_gate(
     tmp_path, monkeypatch
 ):
+    _install_fake_attack_modules(monkeypatch)
     frozen, _, _ = _prepared_study(tmp_path, monkeypatch)
     wrapper = _FakeBaselineWrapper()
     environment = {"gpu": "test", "cuda": "test", "versions": {}}
@@ -596,6 +711,8 @@ def test_baseline_gpu_workflow_resumes_and_enforces_44_of_45_gate(
     assert final["status"] == "complete"
     assert final["merge"]["evaluation_clean_correct"] == 44
     assert len(frozen.eligible_evaluation_ids()) == 44
+    assert len(frozen.attack_cohort_ids()) == 44
+    assert final["merge"]["attack_cohort_receipts"] == 44
     assert study.run_baseline(
         frozen,
         split="evaluation",
@@ -604,6 +721,70 @@ def test_baseline_gpu_workflow_resumes_and_enforces_44_of_45_gate(
         wrapper=wrapper,
         environment=environment,
     )["new_records"] == 0
+
+
+def test_overnight_baseline_freezes_full_parity_then_ten_receipt_cohort(
+    tmp_path, monkeypatch
+):
+    _install_fake_attack_modules(monkeypatch)
+    frozen, _, _ = _prepared_study(
+        tmp_path,
+        monkeypatch,
+        config_name="configs/csev_spatial/github_colab_overnight_v1.json",
+    )
+    assert frozen.attack_cohort_ids() is None
+    wrapper = _FakeBaselineWrapper()
+    environment = {"gpu": "test", "cuda": "test", "versions": {}}
+    for split in ("development", "evaluation"):
+        final = study.run_baseline(
+            frozen,
+            split=split,
+            shard_id="all",
+            wall_seconds=3600,
+            wrapper=wrapper,
+            environment=environment,
+        )
+    assert final["status"] == "complete"
+    assert final["merge"]["evaluation_clean_correct"] == 44
+    assert len(frozen.eligible_evaluation_ids()) == 44
+    assert frozen.attack_cohort_ids() == [
+        "collected_receipts/external_test/c00039",
+        "collected_receipts/external_test/c00036",
+        "collected_receipts/external_test/c00033",
+        "collected_receipts/external_test/c00035",
+        "collected_receipts/external_test/c00034",
+        "collected_receipts/external_test/c00049",
+        "collected_receipts/external_test/c00046",
+        "collected_receipts/external_test/c00019",
+        "collected_receipts/external_test/c00028",
+        "collected_receipts/external_test/c00052",
+    ]
+    cohort = frozen.attack_cohort_manifest()
+    assert cohort["population_count"] == 44
+    assert cohort["selected_count"] == 10
+    assert len(cohort["artifact_sha256"]) == 64
+    status = frozen.status()
+    assert status["baseline_eligible_evaluation_receipts"] == 44
+    assert status["attack_cohort_receipts"] == 10
+    assert status["phases"]["attacks"]["expected_records"] == 30
+    assert status["phases"]["ablation"]["expected_records"] == 150
+    cohort_path = frozen.out / "baseline/attack_cohort_ids.json"
+    changed = json.loads(cohort_path.read_text())
+    changed["record_ids"] = list(reversed(changed["record_ids"]))
+    _write_json(cohort_path, changed)
+    with pytest.raises(RuntimeError, match="digest"):
+        frozen.attack_cohort_ids()
+
+    # Recompute both hashes after a coherent mutation. Validation must still
+    # reject an alternative ordering instead of trusting a self-consistent file.
+    changed = json.loads(json.dumps(cohort))
+    changed["record_ids"] = list(reversed(changed["record_ids"]))
+    changed["record_ids_sha256"] = study.digest_json(changed["record_ids"])
+    changed.pop("artifact_sha256")
+    changed["artifact_sha256"] = study.digest_json(changed)
+    _write_json(cohort_path, changed)
+    with pytest.raises(RuntimeError, match="deterministic selection"):
+        frozen.attack_cohort_ids()
 
 
 def test_attack_result_validation_rejects_metric_and_trace_drift(
@@ -675,6 +856,7 @@ def test_attack_result_validation_rejects_metric_and_trace_drift(
 def test_gpu_workflow_pilot_attack_resume_merge_originals_and_primary_freeze(
     tmp_path, monkeypatch
 ):
+    _install_fake_attack_modules(monkeypatch)
     import attacks.jpeg_eot
     import attacks.qwen
 
@@ -841,18 +1023,137 @@ def test_gpu_workflow_pilot_attack_resume_merge_originals_and_primary_freeze(
         assert (frozen.out / "analysis" / "figures" / name).is_file()
 
 
+def test_overnight_gpu_workflow_uses_exact_reduced_grids(tmp_path, monkeypatch):
+    _install_fake_attack_modules(monkeypatch)
+    import attacks.jpeg_eot
+    import attacks.qwen
+
+    frozen, _, _ = _prepared_study(
+        tmp_path,
+        monkeypatch,
+        config_name="configs/csev_spatial/github_colab_overnight_v1.json",
+    )
+    wrapper = _FakeBaselineWrapper()
+    environment = {"gpu": "test", "cuda": "test", "versions": {}}
+    for split in ("development", "evaluation"):
+        study.run_baseline(
+            frozen,
+            split=split,
+            shard_id="all",
+            wall_seconds=3600,
+            wrapper=wrapper,
+            environment=environment,
+        )
+    monkeypatch.setattr(attacks.jpeg_eot, "attack", _fake_native_attack)
+    monkeypatch.setattr(attacks.qwen, "attack", _fake_native_attack)
+
+    def fake_observe(_study, _wrapper, image):
+        index = image.getpixel((0, 0))[0]
+        prediction = f"{(index + 1) * 10}.00"
+        return {
+            "full": prediction,
+            "full_raw": prediction,
+            "crop": prediction,
+            "crop_raw": prediction,
+            "wide": prediction,
+            "wide_raw": prediction,
+            "verified_recovery": prediction,
+            "tight_box": [1, 1, 2, 2],
+            "box": [0, 1, image.width, 3],
+            "expanded_box": [0, 0, image.width, 4],
+            "localization_raw": '{"box":[1,1,2,2]}',
+            "vlm_calls": 4,
+        }
+
+    monkeypatch.setattr(study, "_observe_image", fake_observe)
+    pilot = study.run_pilot(
+        frozen,
+        shard_id="all",
+        wall_seconds=3600,
+        wrapper=wrapper,
+        metric=object(),
+        environment=environment,
+    )
+    assert pilot["status"] == "complete"
+    assert len(list((frozen.out / "pilot/shards").glob("shard_*/records/*.json"))) == 38
+    assert len(
+        list(
+            (frozen.out / "pilot/source_attacks").glob(
+                "shards/shard_*/records/*.json"
+            )
+        )
+    ) == 6
+
+    for family in frozen.config["attack"]["families"]:
+        study.run_generate_attacks(
+            frozen,
+            family=family,
+            shard_id="all",
+            wall_seconds=3600,
+            wrapper=wrapper,
+            metric=object(),
+            environment=environment,
+        )
+    attack_merge = study.merge_attacks(frozen)
+    assert attack_merge["records"] == 30
+    assert attack_merge["attack_cohort_sha256"] == frozen.attack_cohort_manifest()[
+        "artifact_sha256"
+    ]
+    originals = study.run_evaluate_originals(
+        frozen,
+        shard_id="all",
+        wall_seconds=3600,
+        wrapper=wrapper,
+        environment=environment,
+    )
+    assert originals["new_records"] == 30
+    clean = study.run_evaluate_clean(
+        frozen,
+        shard_id="all",
+        wall_seconds=3600,
+        wrapper=wrapper,
+        environment=environment,
+    )
+    assert clean["new_records"] == 45
+    primary = study.freeze_primary(frozen)
+    assert primary["case_count"] == 30
+    assert primary["attack_cohort_sha256"] == attack_merge["attack_cohort_sha256"]
+    ablation = study.run_ablation(
+        frozen,
+        shard_id="all",
+        wall_seconds=3600,
+        wrapper=wrapper,
+        environment=environment,
+    )
+    assert ablation["new_records"] == 150
+    assert len(list((frozen.out / "ablation/control_cache").glob("*.json"))) == 30
+    merged = study.merge_spatial(frozen)
+    assert merged["records"] == 225
+    assert merged["clean_records"] == 45
+    assert merged["original_records"] == 30
+    assert merged["ablation_records"] == 150
+    assert merged["attack_cohort_sha256"] == attack_merge["attack_cohort_sha256"]
+
+
 def test_freeze_primary_uses_only_regenerated_original_target_successes(
     tmp_path, monkeypatch
 ):
-    frozen, _, evaluation = _prepared_study(tmp_path, monkeypatch)
-    gpu = frozen.gpu_contract({"gpu": "test", "cuda": "test", "versions": {}})
-    eligible = evaluation[:44]
-    study.atomic_json(
-        frozen.out / "baseline/eligible_evaluation_ids.json",
-        {"contract": gpu["contract_sha256"], "record_ids": eligible},
-        immutable=True,
-    )
-    tasks = study.original_tasks(eligible, frozen.config)
+    _install_fake_attack_modules(monkeypatch)
+    frozen, _, _ = _prepared_study(tmp_path, monkeypatch)
+    environment = {"gpu": "test", "cuda": "test", "versions": {}}
+    for split in ("development", "evaluation"):
+        study.run_baseline(
+            frozen,
+            split=split,
+            shard_id="all",
+            wall_seconds=3600,
+            wrapper=_FakeBaselineWrapper(),
+            environment=environment,
+        )
+    gpu = frozen.existing_gpu_contract()
+    attack_cohort = frozen.attack_cohort_ids()
+    assert attack_cohort is not None
+    tasks = study.original_tasks(attack_cohort, frozen.config)
     targeted = []
     manifest_rows = study._manifest_rows(frozen)
     annotation_sha = study.sha256_file(
@@ -919,6 +1220,7 @@ def test_freeze_primary_uses_only_regenerated_original_target_successes(
 def test_cbvr_clears_qwen_rope_before_every_geometry_and_uses_tight_raw(
     tmp_path, monkeypatch
 ):
+    _install_fake_attack_modules(monkeypatch)
     import attacks.qwen
 
     frozen, _, _ = _prepared_study(tmp_path, monkeypatch)
@@ -984,3 +1286,46 @@ def test_colab_setup_keeps_large_remote_transfers_out_of_browser_output():
     assert "UV_VERSION = '0.13.10'" in environment
     assert "['uv', 'python', 'install', '--quiet', versions['python']]" in environment
     assert "checked([sys.executable" not in environment
+
+
+def test_overnight_notebook_is_isolated_restart_safe_and_exactly_reduced():
+    notebook_path = ROOT / "colab/receipts/4_github_spatial_overnight.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    assert notebook["metadata"]["colab"]["gpuType"] == "L4"
+    cells = {
+        cell["id"]: "".join(cell.get("source", []))
+        for cell in notebook["cells"]
+    }
+    source = "\n".join(cells.values())
+
+    assert "configs/csev_spatial/github_colab_overnight_v1.json" in source
+    assert "receipt_spatial_github_overnight_v1" in source
+    assert "/content/drive/MyDrive/receipt-spatial-github-overnight-v1" in source
+    assert "CACHE = Path('/content/receipt_spatial_local_cache')" in source
+    assert "receipt-spatial-github-v1/scientific_runs" not in source
+    assert "prepare-annotations" not in source
+    assert "Tesseract" not in source
+    assert "A100" not in source and "T4" not in source
+
+    assert "gpu_probe['name'] == gpu_policy['name_exact']" in source
+    assert "gpu_probe['capability'] == gpu_policy['compute_capability']" in source
+    assert "60ca01c1b7a607c7b632597c5e68cec69b93416f7491dc3dcdedc7940eb54943" in source
+    assert "spatial-overnight-evaluation-v1" in source
+    assert "'baseline': 60" in source
+    assert "'pilot': 38" in source
+    assert "'attacks': 30" in source
+    assert "'originals': 30" in source
+    assert "'clean': 45" in source
+    assert "'ablation': 150" in source
+    assert "'final': 225" in source
+    assert "baseline_summary['evaluation_clean_correct'] == 44" in source
+    assert "cohort['selected_count'] == 10" in source
+    assert "OVERNIGHT STUDY COMPLETE" in source
+
+    driver = cells["overnightall"]
+    assert "for shard in range(5)" in driver
+    assert "if not baseline_summary_path.is_file()" in driver
+    assert "if not pilot_summary_path.is_file()" in driver
+    assert "while not phase_progress('clean', EXPECTED['clean'])" in driver
+    assert "run_stage('merge')" in driver
+    assert "run_stage('analyze')" in driver

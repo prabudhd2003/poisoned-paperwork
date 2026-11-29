@@ -173,6 +173,28 @@ after their atomic record and PNG validate. Generated attack PNGs and model
 caches stay out of Git; only the final compact tables, provenance and figures
 belong under `results/` and `poster/figures/`.
 
+#### Overnight exploratory variant
+
+For a reduced, restart-safe single-L4 run, use
+`colab/receipts/4_github_spatial_overnight.ipynb` with
+`configs/csev_spatial/github_colab_overnight_v1.json`. This is a separate study
+and Drive root, not a continuation of the full spatial run. It keeps the full
+15-development / 45-evaluation baseline, requires 44/45 clean-correct, then
+freezes 10 of those 44 using seed 566 and tag
+`spatial-overnight-evaluation-v1`. It runs all three attack families at epsilon
+8, retains clean evaluation on all 45 receipts, and expects exactly 60 baseline,
+38 pilot, 30 attack, 30 original, 45 clean, 150 ablation, and 225 final records.
+
+The existing 60-receipt annotation is reused unchanged. The notebook requires
+an exact NVIDIA L4 and keeps model caches in local `/content` while preserving
+scientific records and checkpoints in its dedicated Drive folder. After a
+disconnect, rerun the notebook from the top and restart the same pipeline cell;
+completed records and partial checkpoints are reused. See the “Overnight
+exploratory variant” section of
+[`RECEIPT_SPATIAL_COLAB.md`](RECEIPT_SPATIAL_COLAB.md) for the frozen selection,
+counts, gates, and restart rules. These results are exploratory and must not be
+pooled with the full 44-receipt attack study.
+
 ## 4. Colab: resumes
 
 On CARC, after the standard resume attack has merged:

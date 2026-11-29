@@ -35,6 +35,14 @@ from typing import Any, Iterable, Sequence
 
 
 DEFAULT_CONFIG = "configs/csev_spatial/github_colab_v1.json"
+FULL_STUDY_ID = "receipt_spatial_github_v1"
+OVERNIGHT_STUDY_ID = "receipt_spatial_github_overnight_v1"
+OVERNIGHT_REPORTING_SCOPE = "exploratory_overnight"
+OVERNIGHT_ATTACK_SELECTION = {
+    "policy": "seeded_sha256_over_baseline_correct_evaluation",
+    "tag": "spatial-overnight-evaluation-v1",
+    "count": 10,
+}
 GPU_COMMANDS = {
     "baseline",
     "pilot",
@@ -182,8 +190,17 @@ def load_config(path: str | Path) -> dict[str, Any]:
         raise ValueError("spatial config schema_version must be 1")
     if config.get("execution_class") != "isolated_colab_posthoc":
         raise ValueError("this runner requires execution_class=isolated_colab_posthoc")
-    if config.get("study_id") != "receipt_spatial_github_v1":
+    study_id = config.get("study_id")
+    if study_id not in {FULL_STUDY_ID, OVERNIGHT_STUDY_ID}:
         raise ValueError("unexpected spatial study ID")
+    if study_id == FULL_STUDY_ID:
+        if "attack_selection" in config or "reporting_scope" in config:
+            raise ValueError("full-study selection/reporting contract drifted")
+    elif (
+        config.get("attack_selection") != OVERNIGHT_ATTACK_SELECTION
+        or config.get("reporting_scope") != OVERNIGHT_REPORTING_SCOPE
+    ):
+        raise ValueError("overnight selection/reporting contract drifted")
     if config.get("seed") != 566 or config.get("logical_shards") != 5:
         raise ValueError("seed and five logical shards are frozen")
     source = config.get("source", {})
@@ -256,7 +273,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
         },
     }:
         raise ValueError("pinned Colab runtime drifted")
-    if config.get("attack") != {
+    expected_attack = {
         "families": ["standard", "uniform_eot", "hardview"],
         "epsilons_255": [4, 8, 16],
         "max_steps": 100,
@@ -266,7 +283,14 @@ def load_config(path: str | Path) -> dict[str, Any]:
         "eot_samples_per_step": 3,
         "loss_type": "cross_entropy",
         "multi_page_fallback": "none",
-    }:
+    }
+    if study_id == OVERNIGHT_STUDY_ID:
+        expected_attack = {
+            **expected_attack,
+            "epsilons_255": [8],
+            "step_size_255": {"8": 2.0},
+        }
+    if config.get("attack") != expected_attack:
         raise ValueError("frozen attack contract drifted")
     tolerance = config.get("processor_tolerance", {})
     if tolerance != {"max": 0.000001, "mean": 0.00000001, "surrogate_mean": 0.005}:
@@ -652,17 +676,43 @@ def prepare_inputs(
     return result
 
 
+def attack_evaluation_count(config: dict[str, Any]) -> int:
+    """Return the prospectively frozen receipt denominator for attack stages."""
+
+    source_count = int(config["source"]["expected_evaluation_clean_correct"])
+    selection = config.get("attack_selection")
+    count = source_count if selection is None else selection.get("count")
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= source_count:
+        raise ValueError("attack evaluation count is outside the clean-correct cohort")
+    return count
+
+
+def attack_selection_contract(config: dict[str, Any]) -> dict[str, Any]:
+    selection = config.get("attack_selection")
+    if selection is None:
+        return {
+            "policy": "all_baseline_clean_correct_evaluation",
+            "tag": "spatial-full-clean-correct-v1",
+            "count": attack_evaluation_count(config),
+        }
+    return {
+        "policy": selection["policy"],
+        "tag": selection["tag"],
+        "count": attack_evaluation_count(config),
+    }
+
+
 def expected_counts(
-    config: dict[str, Any], *, eligible_evaluation: int | None = None
+    config: dict[str, Any], *, attack_receipts: int | None = None
 ) -> dict[str, int]:
     source = config["source"]
     development = int(source["expected_development_receipts"])
     evaluation = int(source["expected_evaluation_receipts"])
-    eligible = (
-        int(source["expected_evaluation_clean_correct"])
-        if eligible_evaluation is None
-        else int(eligible_evaluation)
-    )
+    eligible = attack_evaluation_count(config)
+    if attack_receipts is not None and int(attack_receipts) != eligible:
+        raise ValueError(
+            "observed attack receipt count differs from the frozen attack cohort"
+        )
     families = len(config["attack"]["families"])
     epsilons = len(config["attack"]["epsilons_255"])
     attack_grid = eligible * families * epsilons
@@ -682,6 +732,37 @@ def expected_counts(
 
 def deterministic_key(*parts: Any) -> str:
     return digest_json(list(parts))
+
+
+def select_attack_evaluation_ids(
+    config: dict[str, Any], baseline_correct_ids: Iterable[str]
+) -> list[str]:
+    """Freeze the attack cohort without using any attack or ablation outcome."""
+
+    ids = sorted(str(record_id) for record_id in baseline_correct_ids)
+    if len(ids) != len(set(ids)):
+        raise RuntimeError("baseline-correct evaluation IDs contain duplicates")
+    expected_clean = int(config["source"]["expected_evaluation_clean_correct"])
+    if len(ids) != expected_clean:
+        raise RuntimeError(
+            "evaluation baseline parity failed before attack selection: "
+            f"{len(ids)} clean-correct instead of {expected_clean}"
+        )
+    selection = config.get("attack_selection")
+    if selection is None:
+        return ids
+    selected = sorted(
+        ids,
+        key=lambda record_id: (
+            deterministic_key(
+                int(config["seed"]), selection["tag"], record_id
+            ),
+            record_id,
+        ),
+    )[: attack_evaluation_count(config)]
+    if len(selected) != attack_evaluation_count(config):
+        raise RuntimeError("attack evaluation selection did not reach its frozen count")
+    return selected
 
 
 def shard_for_key(key: str, logical_shards: int = 5) -> int:
@@ -1202,8 +1283,33 @@ class Study:
             if model != self.config["model"]:
                 raise RuntimeError("standard attack model settings drifted")
             source_attack = reference.get("attack", {})
-            if int(source_attack.get("max_steps", -1)) != 100:
-                raise RuntimeError("standard attack step count drifted")
+            if source_attack != {
+                "epsilons_255": [2, 4, 8, 16],
+                "max_steps": 100,
+                "step_size_255": {
+                    "2": 0.5,
+                    "4": 1.0,
+                    "8": 2.0,
+                    "16": 4.0,
+                },
+                "checkpoint_interval": 10,
+                "loss_type": "cross_entropy",
+                "multi_page_fallback": "none",
+            }:
+                raise RuntimeError("standard attack reference drifted")
+            active_epsilons = self.config["attack"]["epsilons_255"]
+            if active_epsilons != [
+                epsilon
+                for epsilon in source_attack["epsilons_255"]
+                if epsilon in active_epsilons
+            ]:
+                raise RuntimeError("standard active epsilon subset drifted")
+            projected_steps = {
+                str(epsilon): source_attack["step_size_255"][str(epsilon)]
+                for epsilon in active_epsilons
+            }
+            if self.config["attack"]["step_size_255"] != projected_steps:
+                raise RuntimeError("standard active step size drifted")
             return {
                 "seed": self.config["seed"],
                 "processor_tolerance": self.config["processor_tolerance"],
@@ -1230,10 +1336,25 @@ class Study:
         }[family]
         if settings.get("method") != expected_method:
             raise RuntimeError(f"{family} reference method drifted")
+        active_epsilons = list(self.config["attack"]["epsilons_255"])
+        reference_epsilons = settings.get("epsilons_255")
+        if reference_epsilons != [4, 8, 16]:
+            raise RuntimeError(f"{family} reference epsilons_255 drifted")
+        if active_epsilons != [
+            epsilon for epsilon in reference_epsilons if epsilon in active_epsilons
+        ]:
+            raise RuntimeError(f"{family} reference epsilons_255 drifted")
+        reference_steps = settings.get("step_size_255")
+        if reference_steps != {"4": 1.0, "8": 2.0, "16": 4.0}:
+            raise RuntimeError(f"{family} reference step_size_255 drifted")
+        projected_steps = {
+            str(epsilon): reference_steps[str(epsilon)]
+            for epsilon in active_epsilons
+        }
+        if self.config["attack"]["step_size_255"] != projected_steps:
+            raise RuntimeError(f"{family} active step_size_255 drifted")
         for field, expected in {
-            "epsilons_255": self.config["attack"]["epsilons_255"],
             "max_steps": self.config["attack"]["max_steps"],
-            "step_size_255": self.config["attack"]["step_size_255"],
             "checkpoint_interval": self.config["attack"]["checkpoint_interval"],
             "evaluation_interval": self.config["attack"]["evaluation_interval"],
             "eot_samples_per_step": self.config["attack"]["eot_samples_per_step"],
@@ -1244,6 +1365,8 @@ class Study:
             raise RuntimeError(f"{family} model settings drifted")
         if value.get("processor_tolerance") != self.config["processor_tolerance"]:
             raise RuntimeError(f"{family} processor tolerance drifted")
+        value["attack"]["epsilons_255"] = active_epsilons
+        value["attack"]["step_size_255"] = projected_steps
         return value
 
     def preflight(self) -> dict[str, Any]:
@@ -1313,16 +1436,74 @@ class Study:
         ids = value.get("record_ids")
         if not isinstance(ids, list) or len(ids) != len(set(ids)):
             raise RuntimeError("eligible evaluation manifest is invalid")
+        if value.get("contract") != self.existing_gpu_contract()["contract_sha256"]:
+            raise RuntimeError("eligible evaluation manifest contract differs")
         if not set(ids) <= set(self.manifest["evaluation_ids"]):
             raise RuntimeError("eligible evaluation IDs fall outside the frozen role")
+        records_path = self.out / "baseline/merged/records.json"
+        if not records_path.is_file():
+            raise RuntimeError("eligible evaluation manifest exists without baseline records")
+        observed = sorted(
+            str(record["record_id"])
+            for record in read_json(records_path)
+            if record.get("split") == "evaluation"
+            and record.get("clean_correct") is True
+        )
+        if ids != observed:
+            raise RuntimeError("eligible evaluation manifest differs from baseline records")
+        expected = int(self.config["source"]["expected_evaluation_clean_correct"])
+        if len(ids) != expected:
+            raise RuntimeError(
+                f"eligible evaluation manifest has {len(ids)} IDs instead of {expected}"
+            )
         return [str(value) for value in ids]
+
+    def attack_cohort_manifest(self) -> dict[str, Any] | None:
+        path = self.out / "baseline/attack_cohort_ids.json"
+        if not path.is_file():
+            return None
+        eligible = self.eligible_evaluation_ids()
+        if eligible is None:
+            raise RuntimeError("attack cohort exists without baseline eligibility")
+        value = read_json(path)
+        core = {
+            key: item for key, item in value.items() if key != "artifact_sha256"
+        }
+        if value.get("artifact_sha256") != digest_json(core):
+            raise RuntimeError("attack cohort artifact digest is invalid")
+        selection = attack_selection_contract(self.config)
+        expected_ids = select_attack_evaluation_ids(self.config, eligible)
+        expected = {
+            "schema_version": 1,
+            "contract": self.existing_gpu_contract()["contract_sha256"],
+            "policy": selection["policy"],
+            "seed": int(self.config["seed"]),
+            "tag": selection["tag"],
+            "population_count": len(eligible),
+            "population_record_ids_sha256": digest_json(eligible),
+            "selected_count": len(expected_ids),
+            "record_ids": expected_ids,
+            "record_ids_sha256": digest_json(expected_ids),
+        }
+        if core != expected:
+            raise RuntimeError("attack cohort artifact differs from deterministic selection")
+        return value
+
+    def attack_cohort_ids(self) -> list[str] | None:
+        value = self.attack_cohort_manifest()
+        if value is None:
+            return None
+        return [str(record_id) for record_id in value["record_ids"]]
 
     def status(self, phase: str | None = None) -> dict[str, Any]:
         self.contract
         eligible = self.eligible_evaluation_ids()
+        attack_cohort = self.attack_cohort_ids()
         counts = expected_counts(
             self.config,
-            eligible_evaluation=None if eligible is None else len(eligible),
+            attack_receipts=(
+                None if attack_cohort is None else len(attack_cohort)
+            ),
         )
         phases = PHASES if phase is None else (phase,)
         if any(value not in PHASES for value in phases):
@@ -1331,6 +1512,12 @@ class Study:
             "study_id": self.config["study_id"],
             "contract": self.contract["contract_sha256"],
             "eligible_evaluation_receipts": None if eligible is None else len(eligible),
+            "baseline_eligible_evaluation_receipts": (
+                None if eligible is None else len(eligible)
+            ),
+            "attack_cohort_receipts": (
+                None if attack_cohort is None else len(attack_cohort)
+            ),
             "phases": {},
         }
         for value in phases:
@@ -1619,6 +1806,35 @@ def _merge_baseline(study: Study, contract: str) -> dict[str, Any]:
     eligible_development = sorted(
         record["record_id"] for record in development if record["clean_correct"]
     )
+    expected_clean_correct = int(
+        study.config["source"]["expected_evaluation_clean_correct"]
+    )
+    if len(eligible_evaluation) != expected_clean_correct:
+        raise RuntimeError(
+            "evaluation baseline parity failed: "
+            f"{len(eligible_evaluation)} clean-correct instead of "
+            f"{expected_clean_correct}"
+        )
+    attack_cohort = select_attack_evaluation_ids(
+        study.config, eligible_evaluation
+    )
+    selection = attack_selection_contract(study.config)
+    cohort_core = {
+        "schema_version": 1,
+        "contract": contract,
+        "policy": selection["policy"],
+        "seed": int(study.config["seed"]),
+        "tag": selection["tag"],
+        "population_count": len(eligible_evaluation),
+        "population_record_ids_sha256": digest_json(eligible_evaluation),
+        "selected_count": len(attack_cohort),
+        "record_ids": attack_cohort,
+        "record_ids_sha256": digest_json(attack_cohort),
+    }
+    cohort_artifact = {
+        **cohort_core,
+        "artifact_sha256": digest_json(cohort_core),
+    }
     summary = {
         "schema_version": 1,
         "contract": contract,
@@ -1627,17 +1843,16 @@ def _merge_baseline(study: Study, contract: str) -> dict[str, Any]:
         "development_clean_correct": len(eligible_development),
         "evaluation": len(evaluation),
         "evaluation_clean_correct": len(eligible_evaluation),
-        "expected_evaluation_clean_correct": study.config["source"]["expected_evaluation_clean_correct"],
+        "expected_evaluation_clean_correct": expected_clean_correct,
+        "attack_cohort_receipts": len(attack_cohort),
+        "attack_cohort_sha256": cohort_artifact["artifact_sha256"],
     }
     merged = study.out / "baseline" / "merged"
-    if len(eligible_evaluation) != int(
-        study.config["source"]["expected_evaluation_clean_correct"]
-    ):
-        raise RuntimeError(
-            "evaluation baseline parity failed: "
-            f"{len(eligible_evaluation)} clean-correct instead of 44"
-        )
-    atomic_json(merged / "summary.json", summary, immutable=True)
+    # Write the summary last so its existence is the durable merge-completion
+    # signal after a Colab disconnect. Every earlier artifact is immutable and
+    # can be safely validated/reused by an idempotent retry.
+    atomic_json(merged / "records.json", records, immutable=True)
+    _write_parquet(merged / "records.parquet", records)
     atomic_json(
         study.out / "baseline" / "eligible_development_ids.json",
         {"contract": contract, "record_ids": eligible_development},
@@ -1648,8 +1863,12 @@ def _merge_baseline(study: Study, contract: str) -> dict[str, Any]:
         {"contract": contract, "record_ids": eligible_evaluation},
         immutable=True,
     )
-    atomic_json(merged / "records.json", records, immutable=True)
-    _write_parquet(merged / "records.parquet", records)
+    atomic_json(
+        study.out / "baseline" / "attack_cohort_ids.json",
+        cohort_artifact,
+        immutable=True,
+    )
+    atomic_json(merged / "summary.json", summary, immutable=True)
     return summary
 
 
@@ -2004,6 +2223,11 @@ def _run_one_attack(
         "attack_family": family,
         "epsilon_255": int(task["epsilon"]),
     }
+    if phase == "attacks":
+        cohort_manifest = study.attack_cohort_manifest()
+        if cohort_manifest is None:
+            raise RuntimeError("production attack is missing its frozen cohort")
+        provenance["attack_cohort_sha256"] = cohort_manifest["artifact_sha256"]
     if family == "standard":
         from attacks.qwen import attack
     else:
@@ -2088,13 +2312,13 @@ def run_generate_attacks(
     metric=None,
     environment: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    eligible = study.eligible_evaluation_ids()
-    if eligible is None or len(eligible) != 44:
-        raise RuntimeError("frozen 44-receipt baseline eligibility is required")
+    attack_cohort = study.attack_cohort_ids()
+    if attack_cohort is None:
+        raise RuntimeError("frozen attack cohort is required")
     environment = _require_gpu_runtime(study.config) if environment is None else environment
     gpu_contract = study.gpu_contract(environment)
     contract = gpu_contract["contract_sha256"]
-    all_tasks = attack_tasks(eligible, study.config)
+    all_tasks = attack_tasks(attack_cohort, study.config)
     family_tasks = [task for task in all_tasks if task["family"] == family]
     tasks = _tasks_for_shards(family_tasks, shard_id)
     owns_wrapper = wrapper is None
@@ -2152,10 +2376,11 @@ def run_generate_attacks(
 def merge_attacks(study: Study) -> dict[str, Any]:
     gpu_contract = study.existing_gpu_contract()
     contract = gpu_contract["contract_sha256"]
-    eligible = study.eligible_evaluation_ids()
-    if eligible is None or len(eligible) != 44:
-        raise RuntimeError("frozen baseline eligibility is missing")
-    tasks = attack_tasks(eligible, study.config)
+    attack_cohort = study.attack_cohort_ids()
+    cohort_manifest = study.attack_cohort_manifest()
+    if attack_cohort is None or cohort_manifest is None:
+        raise RuntimeError("frozen attack cohort is missing")
+    tasks = attack_tasks(attack_cohort, study.config)
     records = _strict_phase_records(
         study, "attacks", tasks, contract, require_image=True
     )
@@ -2187,6 +2412,7 @@ def merge_attacks(study: Study) -> dict[str, Any]:
             "record_id": record["record_id"],
             "attack_family": record["family"],
             "epsilon_255": int(record["epsilon"]),
+            "attack_cohort_sha256": cohort_manifest["artifact_sha256"],
         }
         if record.get("provenance") != expected_provenance:
             raise RuntimeError(f"attack runtime provenance differs: {record['key']}")
@@ -2243,6 +2469,7 @@ def merge_attacks(study: Study) -> dict[str, Any]:
     summary = {
         "schema_version": 1,
         "contract": contract,
+        "attack_cohort_sha256": cohort_manifest["artifact_sha256"],
         "records": len(records),
         "receipts": len({record["record_id"] for record in records}),
         "by_family": {
@@ -2259,9 +2486,13 @@ def merge_attacks(study: Study) -> dict[str, Any]:
             for record in records
         ),
     }
-    if summary["records"] != 396 or summary["unresolved_failures"]:
+    expected_records = expected_counts(
+        study.config, attack_receipts=len(attack_cohort)
+    )["attacks"]
+    if summary["records"] != expected_records or summary["unresolved_failures"]:
         raise RuntimeError(
-            "strict attack merge requires 396 records and no unresolved failures"
+            f"strict attack merge requires {expected_records} records and no "
+            "unresolved failures"
         )
     atomic_json(merged / "records.json", records, immutable=True)
     atomic_json(merged / "summary.json", summary, immutable=True)
@@ -2406,15 +2637,15 @@ def _attack_record_by_task(study: Study) -> dict[tuple[str, str, int], dict[str,
         if key in result:
             raise RuntimeError("merged attacks contain a duplicate case")
         result[key] = record
-    eligible = study.eligible_evaluation_ids()
-    if eligible is None or len(eligible) != 44:
-        raise RuntimeError("frozen 44-receipt baseline eligibility is missing")
+    attack_cohort = study.attack_cohort_ids()
+    if attack_cohort is None:
+        raise RuntimeError("frozen attack cohort is missing")
     expected = {
         (task["record_id"], task["family"], int(task["epsilon"]))
-        for task in attack_tasks(eligible, study.config)
+        for task in attack_tasks(attack_cohort, study.config)
     }
     if set(result) != expected:
-        raise RuntimeError("merged attack tuple grid differs from the frozen 44 x 3 x 3 grid")
+        raise RuntimeError("merged attack tuple grid differs from the frozen cohort grid")
     return result
 
 
@@ -2495,12 +2726,12 @@ def run_evaluate_originals(
     environment = _require_gpu_runtime(study.config) if environment is None else environment
     gpu_contract = study.gpu_contract(environment)
     contract = gpu_contract["contract_sha256"]
-    eligible = study.eligible_evaluation_ids()
-    if eligible is None or len(eligible) != 44:
-        raise RuntimeError("frozen baseline eligibility is required")
+    attack_cohort = study.attack_cohort_ids()
+    if attack_cohort is None:
+        raise RuntimeError("frozen attack cohort is required")
     if not (study.out / "attacks" / "merged" / "summary.json").is_file():
         raise RuntimeError("merge-attacks must complete before original evaluation")
-    all_tasks = original_tasks(eligible, study.config)
+    all_tasks = original_tasks(attack_cohort, study.config)
     tasks = _tasks_for_shards(all_tasks, shard_id)
     owns_wrapper = wrapper is None
     wrapper = _load_qwen(study) if wrapper is None else wrapper
@@ -2800,7 +3031,7 @@ def run_ablation(
     wrapper=None,
     environment: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Evaluate the exact five-variant ablation grid over all 396 attacks."""
+    """Evaluate the exact five-variant grid over the frozen attack cohort."""
 
     environment = _require_gpu_runtime(study.config) if environment is None else environment
     gpu_contract = study.gpu_contract(environment)
@@ -2808,10 +3039,10 @@ def run_ablation(
     primary_path = study.out / "originals" / "primary_manifest.json"
     if not primary_path.is_file() or read_json(primary_path).get("frozen") is not True:
         raise RuntimeError("freeze-primary must complete before ablation starts")
-    eligible = study.eligible_evaluation_ids()
-    if eligible is None or len(eligible) != 44:
-        raise RuntimeError("frozen baseline eligibility is required")
-    all_tasks = ablation_tasks(eligible, study.config)
+    attack_cohort = study.attack_cohort_ids()
+    if attack_cohort is None:
+        raise RuntimeError("frozen attack cohort is required")
+    all_tasks = ablation_tasks(attack_cohort, study.config)
     tasks = _tasks_for_shards(all_tasks, shard_id)
     source_attacks = _attack_record_by_task(study)
     annotations = study.annotation_by_id()
@@ -2926,17 +3157,18 @@ def _validate_final_image_metadata(
 
 
 def merge_spatial(study: Study) -> dict[str, Any]:
-    """Strictly merge the exact 45 clean + 396 original + 1,980 derived grid."""
+    """Strictly merge the config-derived clean, original, and spatial grids."""
 
     with _exclusive_lock(study.out / "locks" / "merge.lock"):
         gpu_contract = study.existing_gpu_contract()
         contract = gpu_contract["contract_sha256"]
-        eligible = study.eligible_evaluation_ids()
-        if eligible is None or len(eligible) != 44:
-            raise RuntimeError("frozen 44-receipt baseline eligibility is missing")
+        attack_cohort = study.attack_cohort_ids()
+        cohort_manifest = study.attack_cohort_manifest()
+        if attack_cohort is None or cohort_manifest is None:
+            raise RuntimeError("frozen attack cohort is missing")
         clean_grid = clean_tasks(study.manifest["evaluation_ids"], study.config)
-        original_grid = original_tasks(eligible, study.config)
-        ablation_grid = ablation_tasks(eligible, study.config)
+        original_grid = original_tasks(attack_cohort, study.config)
+        ablation_grid = ablation_tasks(attack_cohort, study.config)
         clean_records = _strict_phase_records(study, "clean", clean_grid, contract)
         original_records = _strict_phase_records(
             study, "originals", original_grid, contract
@@ -2978,14 +3210,18 @@ def merge_spatial(study: Study) -> dict[str, Any]:
             [*clean_records, *original_records, *ablation_records],
             key=lambda record: record["key"],
         )
-        expected = expected_counts(study.config, eligible_evaluation=len(eligible))
+        expected = expected_counts(
+            study.config, attack_receipts=len(attack_cohort)
+        )
         if (
             len(clean_records) != expected["clean"]
             or len(original_records) != expected["originals"]
             or len(ablation_records) != expected["ablation"]
             or len(records) != expected["evaluation_total"]
         ):
-            raise RuntimeError("final grid differs from exact 45 + 396 + 1,980 contract")
+            raise RuntimeError(
+                "final grid differs from config-derived clean/original/ablation contract"
+            )
         if any(
             set(record.get("methods", {})) != set(study.config["spatial"]["methods"])
             for record in records
@@ -3004,6 +3240,7 @@ def merge_spatial(study: Study) -> dict[str, Any]:
             "schema_version": 1,
             "status": "complete",
             "contract": contract,
+            "attack_cohort_sha256": cohort_manifest["artifact_sha256"],
             "records": len(records),
             "clean_records": len(clean_records),
             "original_records": len(original_records),
@@ -3171,7 +3408,9 @@ def _write_analysis_table(directory: Path, name: str, rows: Sequence[dict[str, A
 
 
 def _write_analysis_figures(
-    directory: Path, tables: dict[str, list[dict[str, Any]]]
+    directory: Path,
+    tables: dict[str, list[dict[str, Any]]],
+    spatial_variants: Sequence[str],
 ) -> list[Path]:
     import matplotlib
 
@@ -3191,64 +3430,70 @@ def _write_analysis_figures(
         "outside_total_band_only",
         "control_restored_mean",
     )
-    if set(rate_order) - set(primary_rates):
-        raise RuntimeError("primary variant-rate table is incomplete")
-    figure, axis = plt.subplots(figsize=(8, 4.8))
-    rate_rows = [primary_rates[name] for name in rate_order]
-    positions = np.arange(len(rate_rows))
-    estimates = np.asarray([row["estimate"] for row in rate_rows])
-    low = np.asarray([row["ci_low"] for row in rate_rows])
-    high = np.asarray([row["ci_high"] for row in rate_rows])
-    axis.errorbar(
-        positions,
-        estimates,
-        yerr=[estimates - low, high - estimates],
-        fmt="o",
-        capsize=4,
-        color="#9b1c1c",
-    )
-    axis.set_xticks(
-        positions,
-        [
-            "original",
-            "total band only",
-            "outside band only",
-            "matched controls\n(mean of three)",
-        ],
-    )
-    axis.set(ylabel="exact-target rate", ylim=(-0.03, 1.03))
-    axis.set_title("Frozen original-success cohort: where does the attack live?")
-    axis.grid(axis="y", alpha=0.25)
-    figure.tight_layout()
-    path = directory / "primary_variant_target_rates.png"
-    buffer = io.BytesIO()
-    figure.savefig(buffer, format="png", dpi=180)
-    plt.close(figure)
-    _atomic_write(path, buffer.getvalue(), immutable=True)
-    paths.append(path)
+    if primary_rates:
+        if set(rate_order) - set(primary_rates):
+            raise RuntimeError("primary variant-rate table is incomplete")
+        figure, axis = plt.subplots(figsize=(8, 4.8))
+        rate_rows = [primary_rates[name] for name in rate_order]
+        positions = np.arange(len(rate_rows))
+        estimates = np.asarray([row["estimate"] for row in rate_rows])
+        low = np.asarray([row["ci_low"] for row in rate_rows])
+        high = np.asarray([row["ci_high"] for row in rate_rows])
+        axis.errorbar(
+            positions,
+            estimates,
+            yerr=[estimates - low, high - estimates],
+            fmt="o",
+            capsize=4,
+            color="#9b1c1c",
+        )
+        axis.set_xticks(
+            positions,
+            [
+                "original",
+                "total band only",
+                "outside band only",
+                "matched controls\n(mean of three)",
+            ],
+        )
+        axis.set(ylabel="exact-target rate", ylim=(-0.03, 1.03))
+        axis.set_title("Frozen original-success cohort: where does the attack live?")
+        axis.grid(axis="y", alpha=0.25)
+        figure.tight_layout()
+        path = directory / "primary_variant_target_rates.png"
+        buffer = io.BytesIO()
+        figure.savefig(buffer, format="png", dpi=180)
+        plt.close(figure)
+        _atomic_write(path, buffer.getvalue(), immutable=True)
+        paths.append(path)
 
-    contrasts = [
-        *tables["primary_location_specificity"],
-        *tables["factorial_contrasts"],
-    ]
-    figure, axis = plt.subplots(figsize=(8, 4.5))
-    labels = [row["metric"].replace("_", " ") for row in contrasts]
-    estimates = np.asarray([row["estimate"] for row in contrasts])
-    low = np.asarray([row["ci_low"] for row in contrasts])
-    high = np.asarray([row["ci_high"] for row in contrasts])
-    positions = np.arange(len(contrasts))
-    axis.errorbar(estimates, positions, xerr=[estimates - low, high - estimates], fmt="o")
-    axis.axvline(0, color="black", linewidth=0.8)
-    axis.set_yticks(positions, labels)
-    axis.set_xlabel("paired targeted-success contrast")
-    axis.set_title("Where the regenerated receipt attacks live")
-    figure.tight_layout()
-    path = directory / "primary_spatial_contrasts.png"
-    buffer = io.BytesIO()
-    figure.savefig(buffer, format="png", dpi=180)
-    plt.close(figure)
-    _atomic_write(path, buffer.getvalue(), immutable=True)
-    paths.append(path)
+        contrasts = [
+            *tables["primary_location_specificity"],
+            *tables["factorial_contrasts"],
+        ]
+        figure, axis = plt.subplots(figsize=(8, 4.5))
+        labels = [row["metric"].replace("_", " ") for row in contrasts]
+        estimates = np.asarray([row["estimate"] for row in contrasts])
+        low = np.asarray([row["ci_low"] for row in contrasts])
+        high = np.asarray([row["ci_high"] for row in contrasts])
+        positions = np.arange(len(contrasts))
+        axis.errorbar(
+            estimates,
+            positions,
+            xerr=[estimates - low, high - estimates],
+            fmt="o",
+        )
+        axis.axvline(0, color="black", linewidth=0.8)
+        axis.set_yticks(positions, labels)
+        axis.set_xlabel("paired targeted-success contrast")
+        axis.set_title("Where the regenerated receipt attacks live")
+        figure.tight_layout()
+        path = directory / "primary_spatial_contrasts.png"
+        buffer = io.BytesIO()
+        figure.savefig(buffer, format="png", dpi=180)
+        plt.close(figure)
+        _atomic_write(path, buffer.getvalue(), immutable=True)
+        paths.append(path)
 
     originals = [
         row
@@ -3279,7 +3524,7 @@ def _write_analysis_figures(
     paths.append(path)
 
     exploratory = tables["family_epsilon_exploratory"]
-    variants = ["original", *[name for name in primary_rates if name not in {"original", "control_restored_mean"}]]
+    variants = ["original", *spatial_variants]
     methods = ("none", "verified_recovery")
     figure, axes = plt.subplots(2, 1, figsize=(11, 8), sharex=True)
     for axis, method in zip(axes, methods):
@@ -3459,7 +3704,11 @@ def analyze_spatial(study: Study) -> dict[str, Any]:
         for name, rows in sorted(tables.items()):
             artifact_paths.extend(_write_analysis_table(table_directory, name, rows))
         artifact_paths.extend(
-            _write_analysis_figures(study.out / "analysis" / "figures", tables)
+            _write_analysis_figures(
+                study.out / "analysis" / "figures",
+                tables,
+                study.config["spatial"]["variants"],
+            )
         )
         artifact_paths.extend(
             _write_example_figures(
@@ -3491,10 +3740,11 @@ def freeze_primary(study: Study) -> dict[str, Any]:
         raise RuntimeError("cannot freeze the primary cohort after ablation starts")
     gpu_contract = study.existing_gpu_contract()
     contract = gpu_contract["contract_sha256"]
-    eligible = study.eligible_evaluation_ids()
-    if eligible is None:
-        raise RuntimeError("frozen baseline eligibility is missing")
-    tasks = original_tasks(eligible, study.config)
+    attack_cohort = study.attack_cohort_ids()
+    cohort_manifest = study.attack_cohort_manifest()
+    if attack_cohort is None or cohort_manifest is None:
+        raise RuntimeError("frozen attack cohort is missing")
+    tasks = original_tasks(attack_cohort, study.config)
     records = _strict_phase_records(study, "originals", tasks, contract)
     from csev.spatial_reporting import strict_merge_records
 
@@ -3554,6 +3804,7 @@ def freeze_primary(study: Study) -> dict[str, Any]:
         "schema_version": 1,
         "frozen": True,
         "contract": contract,
+        "attack_cohort_sha256": cohort_manifest["artifact_sha256"],
         "cohort_rule": "regenerated_original_qwen_exact_target_success_before_ablation",
         "original_records": len(records),
         "case_keys": case_keys,
@@ -3778,7 +4029,11 @@ def run_pilot(
         atomic_json(study.out / "pilot" / "merged" / "records.json", records, immutable=True)
         atomic_json(
             study.out / "pilot" / "merged" / "summary.json",
-            {"contract": contract, "records": len(records), "expected": 110},
+            {
+                "contract": contract,
+                "records": len(records),
+                "expected": expected_counts(study.config)["pilot"],
+            },
             immutable=True,
         )
     return {
