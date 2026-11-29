@@ -939,3 +939,31 @@ def test_cbvr_clears_qwen_rope_before_every_geometry_and_uses_tight_raw(
         result["verified_recovery"], row, result.get("crop_raw")
     )
     assert recovered["raw"] == result["crop_raw"]
+
+
+def test_colab_setup_keeps_large_remote_transfers_out_of_browser_output():
+    notebook_path = ROOT / "colab/receipts/3_github_spatial_ablation.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    cells = {
+        cell["id"]: "".join(cell.get("source", []))
+        for cell in notebook["cells"]
+    }
+
+    assert "drive.mount('/content/drive')" in cells["drivemount"]
+    assert "git" not in cells["drivemount"]
+    assert "def quiet_checked" in cells["setupconstants"]
+    assert "stdout=log, stderr=subprocess.STDOUT" in cells["setupconstants"]
+    assert "poisoned-paperwork-{FROZEN_COMMIT[:12]}" in cells["setupconstants"]
+
+    checkout = cells["clonepin"]
+    assert "--quiet" in checkout
+    assert "--no-tags" in checkout
+    assert "sparse-checkout" in checkout
+    assert "SPARSE_PATHS" in checkout
+    assert "checked(['git'" not in checkout
+    assert "quiet_checked" in checkout
+
+    environment = cells["envsetup"]
+    assert "runtime-install.log" in environment
+    assert "quiet_checked" in environment
+    assert "checked([sys.executable" not in environment

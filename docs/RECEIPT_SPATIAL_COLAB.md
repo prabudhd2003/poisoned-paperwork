@@ -69,6 +69,27 @@ WORK = Path('/content/receipt_spatial_work')
 commit. Keep bootstrap package logs outside `OUT` until that command creates the
 contract.
 
+## Browser-safe setup
+
+Open the notebook in a standalone Chrome or Safari tab, rather than an embedded
+browser. The 114 tracked PNGs occupy about 402 MiB. They are downloaded to the
+remote Colab VM, not to the laptop and not into Drive, but rendering Git's live
+transfer progress can still overload the browser tab.
+
+The notebook therefore keeps three operations separate: Drive authorization,
+constant/path setup, and the pinned Git checkout. The checkout uses sparse paths
+(`collected receipts`, `annotations`, `colab/receipts`, `configs`, and `src`),
+runs Git quietly, and saves detailed output under
+`setup_evidence/<commit>/git-checkout.log`. Runtime-install output is similarly
+saved as `runtime-install.log`. A cell may remain busy for several minutes while
+showing only one status line; that is expected and does not use the laptop GPU.
+
+If setup was interrupted, choose **Runtime > Disconnect and delete runtime**
+before retrying. This clears the incomplete ephemeral `/content` checkout while
+leaving the persistent Drive evidence and outputs intact. Then reopen the latest
+notebook from GitHub and run its cells from the top. Do not reuse an older open
+copy containing the combined Drive-mount/checkout cell.
+
 ## Stage A: create the frozen clean-image annotations
 
 Check out the exact tooling commit with a clean worktree. Set the notebook's
@@ -79,7 +100,8 @@ The notebook runs the equivalent of:
 
 ```bash
 PYTHON=/content/receipt_spatial_runtime/venv/bin/python
-REPO=/content/poisoned-paperwork
+FROZEN_COMMIT=REPLACE_WITH_FINAL_40_CHARACTER_COMMIT
+REPO="/content/poisoned-paperwork-${FROZEN_COMMIT:0:12}"
 RUNNER="$REPO/colab/receipts/github_spatial_study.py"
 ANNOTATOR="$REPO/colab/receipts/spatial_annotations.py"
 CONFIG="$REPO/configs/csev_spatial/github_colab_v1.json"
