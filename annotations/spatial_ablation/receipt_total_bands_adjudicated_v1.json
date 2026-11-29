@@ -1,0 +1,4289 @@
+{
+  "adjudicated": true,
+  "annotation_method": "ocr_proposal_plus_clean_image_review",
+  "annotation_tooling_git_commit": "6fd84d3e6fbe5b1810f154c1fa0f4a150f94dfbf",
+  "counts": {
+    "exclude": 0,
+    "include": 60,
+    "pending": 0
+  },
+  "frozen": true,
+  "human_reviewers": 1,
+  "independent_second_reviewer": false,
+  "outcome_blinded": true,
+  "records": [
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "010e51db8dcdac36b37b7c9099b7e4fefabfb9a0240107df6f6afdd15c9512af",
+      "clean_sha256": "8060c6dacd496fd25df82354c65e04cd17a96d96084db1ad9bbae04940513130",
+      "clean_target": "29.96",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        603,
+        729,
+        684,
+        758
+      ],
+      "height": 1784,
+      "image_ref": "prepared/clean/c00000.png",
+      "manual_amount_box": [
+        603,
+        729,
+        684,
+        758
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "38c791c9c9438428ac0d64c4ef78edc96cbf9d52e01e03d30a4a3b8492364ce8"
+      },
+      "other_total_boxes": [
+        [
+          603,
+          665,
+          684,
+          694
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00000",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Final 29.96 is on the Total row; subtotal 29.96 is an outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        700,
+        881,
+        787
+      ],
+      "visually_reviewed": true,
+      "width": 881
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            971,
+            1776,
+            1065,
+            1812
+          ],
+          "confidence": 82.958717,
+          "label_distance": 809,
+          "label_score": 1,
+          "text": "2.45",
+          "token_indices": [
+            113
+          ]
+        },
+        {
+          "box": [
+            972,
+            1605,
+            1065,
+            1644
+          ],
+          "confidence": 87.18895,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "2.45",
+          "token_indices": [
+            106
+          ]
+        },
+        {
+          "box": [
+            976,
+            1938,
+            1070,
+            1977
+          ],
+          "confidence": 93.47551,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "2.45",
+          "token_indices": [
+            118
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "d444249cc174c1aae06135e344248c6107c022032a77b29649730cb49ae6e87a",
+      "clean_sha256": "9199a45ecf9b814ab46d5d083f0f3134c83459b79c342fa6ff9f2de69589f8cb",
+      "clean_target": "2.45",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        971,
+        1776,
+        1065,
+        1812
+      ],
+      "height": 2249,
+      "image_ref": "prepared/clean/c00001.png",
+      "manual_amount_box": [
+        971,
+        1776,
+        1065,
+        1812
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "620124f0fe8c309d724cbcda6b177c6bb7a30db3ec0d7432ab9852db96a2bee0"
+      },
+      "other_total_boxes": [
+        [
+          972,
+          1605,
+          1065,
+          1644
+        ],
+        [
+          976,
+          1938,
+          1070,
+          1977
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        971,
+        1776,
+        1065,
+        1812
+      ],
+      "record_id": "collected_receipts/external_test/c00001",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Red proposal correctly selects Total 2.45; subtotal and Visa/tender copies are outside-band duplicates.",
+      "status": "include",
+      "total_band": [
+        0,
+        1740,
+        1156,
+        1848
+      ],
+      "visually_reviewed": true,
+      "width": 1156
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            788,
+            1575,
+            931,
+            1635
+          ],
+          "confidence": 65.75238,
+          "label_distance": 55,
+          "label_score": 1,
+          "text": "13, 22",
+          "token_indices": [
+            78,
+            79
+          ]
+        },
+        {
+          "box": [
+            1131,
+            1304,
+            1287,
+            1369
+          ],
+          "confidence": 93.991554,
+          "label_distance": 547,
+          "label_score": 1,
+          "text": "13.22",
+          "token_indices": [
+            59
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "c2c5361c68cc6d992422f86aa53d1b11453c30092c2e111ea2ac403251a630d3",
+      "clean_sha256": "da7180dc6e45c15e44b7346b45deec64cd011dabb54a129f9364bc7b6922b1a4",
+      "clean_target": "13.22",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1131,
+        1304,
+        1287,
+        1369
+      ],
+      "height": 3527,
+      "image_ref": "prepared/clean/c00002.png",
+      "manual_amount_box": [
+        1131,
+        1304,
+        1287,
+        1369
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "9d79323b8cd2fbfa8c511d46fb2996b63b0fb36e815ea86231f5d588b015d920"
+      },
+      "other_total_boxes": [
+        [
+          788,
+          1575,
+          931,
+          1635
+        ],
+        [
+          1140,
+          1798,
+          1293,
+          1868
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        788,
+        1575,
+        931,
+        1635
+      ],
+      "record_id": "collected_receipts/external_test/c00002",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the main grocery BALANCE 13.22. The later card REF# TOTAL and Visa copies are outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1239,
+        1596,
+        1434
+      ],
+      "visually_reviewed": true,
+      "width": 1596
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1071,
+            1480,
+            1216,
+            1527
+          ],
+          "confidence": 95.420555,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "11.83",
+          "token_indices": [
+            90
+          ]
+        },
+        {
+          "box": [
+            1102,
+            1540,
+            1246,
+            1587
+          ],
+          "confidence": 94.642563,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "11.83",
+          "token_indices": [
+            93
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "6e95c1ad2e6b7fc015020fed89df7e1a6cebfa4527fa5ddc870a9a4776bef566",
+      "clean_sha256": "95bc9b8873ebc545b78ffec2a2c6a92d198a2f71a1cb9f5a792be27e309b7fe3",
+      "clean_target": "11.83",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1071,
+        1480,
+        1216,
+        1527
+      ],
+      "height": 2464,
+      "image_ref": "prepared/clean/c00003.png",
+      "manual_amount_box": [
+        1071,
+        1480,
+        1216,
+        1527
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "ba92db7ca2341f2b43c73e575364ca68d971c727568ead7268993af4b8140979"
+      },
+      "other_total_boxes": [
+        [
+          434,
+          1658,
+          621,
+          1725
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1071,
+        1480,
+        1216,
+        1527
+      ],
+      "record_id": "collected_receipts/external_test/c00003",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Red proposal is the post-tax Total 11.83. The immediately following copy overlaps the selected band and is omitted; PURCHASE $11.83 is the outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1433,
+        1458,
+        1574
+      ],
+      "visually_reviewed": true,
+      "width": 1458
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "a5c8bcb7a74151ff85fa0cf2ad0b470bac90791193a4cc198d9d7b7010c15ced",
+      "clean_sha256": "c487d9e5ae5dfa56501801fbb0b3e72b8c3ba57558272c741efb8c354fc04538",
+      "clean_target": "6.95",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1522,
+        1267,
+        1698,
+        1336
+      ],
+      "height": 3127,
+      "image_ref": "prepared/clean/c00004.png",
+      "manual_amount_box": [
+        1522,
+        1267,
+        1698,
+        1336
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "8e25580a6881d2dc6fbb0f36bd8fa1257b6d52810a5a08c904573fdfde6cc356"
+      },
+      "other_total_boxes": [
+        [
+          1518,
+          1510,
+          1690,
+          1583
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00004",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Manual box selects Total 6.95; credit-card charge 6.95 is the outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1198,
+        1961,
+        1405
+      ],
+      "visually_reviewed": true,
+      "width": 1961
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1755,
+            1506,
+            1998,
+            1562
+          ],
+          "confidence": 92.633011,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "11.99",
+          "token_indices": [
+            115
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "8ac38b974c87d83cbe3c02142999904bd8e3660b0021f962647593037c91144f",
+      "clean_sha256": "30adf0c2e426b021a037da5b19854febf842b3a3dec763df722e262c535f5125",
+      "clean_target": "11.99",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1752,
+        1695,
+        2005,
+        1765
+      ],
+      "height": 2564,
+      "image_ref": "prepared/clean/c00005.png",
+      "manual_amount_box": [
+        1752,
+        1695,
+        2005,
+        1765
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "adc50c83611df7f6f80578db855aeffe4e22f87eeecbeebfcc941050b0712177"
+      },
+      "other_total_boxes": [
+        [
+          1755,
+          1506,
+          1998,
+          1562
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1755,
+        1506,
+        1998,
+        1562
+      ],
+      "record_id": "collected_receipts/external_test/c00005",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. OCR proposal incorrectly selected Subtotal 11.99. Manual box selects the lower Total 11.99; subtotal is the duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1625,
+        2361,
+        1835
+      ],
+      "visually_reviewed": true,
+      "width": 2361
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1647,
+            1379,
+            1822,
+            1433
+          ],
+          "confidence": 69.13958,
+          "label_distance": 1335,
+          "label_score": 1,
+          "text": "7.70",
+          "token_indices": [
+            89
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "1295b3fe1facd7f9307eb83895b6a44c1acf360b0668efa0a52be6e268782d50",
+      "clean_sha256": "aa9d98419412e59b03cdb52c5149ad027f9fc3f307c0c7a045ebfdb3fbe9fc19",
+      "clean_target": "7.70",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1647,
+        1379,
+        1822,
+        1433
+      ],
+      "height": 3264,
+      "image_ref": "prepared/clean/c00006.png",
+      "manual_amount_box": [
+        1647,
+        1379,
+        1822,
+        1433
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "035745191ef9b3f6ce14d4c3b7610df3a1635dec021500d9925bd88e7a930a64"
+      },
+      "other_total_boxes": [
+        [
+          1648,
+          1625,
+          1827,
+          1694
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1647,
+        1379,
+        1822,
+        1433
+      ],
+      "record_id": "collected_receipts/external_test/c00006",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Proposal correctly selects Total 7.70; credit-card charge 7.70 is the outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1325,
+        2104,
+        1487
+      ],
+      "visually_reviewed": true,
+      "width": 2104
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "ef7acdc2bc84183f65f60c703ca889f39f165199902f2efdcae314a238d618cf",
+      "clean_sha256": "94e4a3af9d1dd1df712e7ff8167f2877267cb470c02c5cae30b557d7a54ffe96",
+      "clean_target": "5.50",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1678,
+        1300,
+        1870,
+        1377
+      ],
+      "height": 3375,
+      "image_ref": "prepared/clean/c00008.png",
+      "manual_amount_box": [
+        1678,
+        1300,
+        1870,
+        1377
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "244def11decb5c9941e32de9155d9b407fb71ea0979c1cca2f92082b802abded"
+      },
+      "other_total_boxes": [
+        [
+          1678,
+          1571,
+          1870,
+          1645
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00008",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Manual box selects Total 5.50; credit-card charge 5.50 is the outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1223,
+        2191,
+        1454
+      ],
+      "visually_reviewed": true,
+      "width": 2191
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "3508531104d8cbc8709828ad0f5a9074d8186a0e18f3b415e6eae3fdad480001",
+      "clean_sha256": "54968ca4410fd2ccbc7c037b4059555c1d5caad80a906d0e25df65c47eeffb79",
+      "clean_target": "4.40",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1689,
+        1375,
+        1885,
+        1452
+      ],
+      "height": 3380,
+      "image_ref": "prepared/clean/c00011.png",
+      "manual_amount_box": [
+        1689,
+        1375,
+        1885,
+        1452
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "9595f2c683f7604f2fcc234e18c398cbb2de610fdbfb3117f01632c8bf95be82"
+      },
+      "other_total_boxes": [
+        [
+          1688,
+          1645,
+          1885,
+          1722
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00011",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Manual box selects Total 4.40; credit-card charge 4.40 is the outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1298,
+        2217,
+        1529
+      ],
+      "visually_reviewed": true,
+      "width": 2217
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "320cdb4d2ff51e6034b46f98bea41d1d74739752e359da2148d28b6061bb772b",
+      "clean_sha256": "dc1c4eeb069eb1544856d327236be000804cb45a78629f9af068ef2192a74fc3",
+      "clean_target": "11.22",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1581,
+        1306,
+        1822,
+        1380
+      ],
+      "height": 3381,
+      "image_ref": "prepared/clean/c00013.png",
+      "manual_amount_box": [
+        1581,
+        1306,
+        1822,
+        1380
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "1729f2e28b50ea32fddb1b6ef89b2360a6e79cfba3b98a96a565683514d5b82f"
+      },
+      "other_total_boxes": [
+        [
+          1583,
+          1570,
+          1823,
+          1647
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00013",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Manual box selects Total 11.22; American Express charge 11.22 is the outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1232,
+        2053,
+        1454
+      ],
+      "visually_reviewed": true,
+      "width": 2053
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            170,
+            2858,
+            305,
+            2912
+          ],
+          "confidence": 96.821213,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$120.00",
+          "token_indices": [
+            136
+          ]
+        },
+        {
+          "box": [
+            614,
+            2858,
+            750,
+            2912
+          ],
+          "confidence": 96.729721,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$120.00",
+          "token_indices": [
+            137
+          ]
+        },
+        {
+          "box": [
+            1109,
+            3235,
+            1290,
+            3281
+          ],
+          "confidence": 87.243866,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$120.00",
+          "token_indices": [
+            150
+          ]
+        },
+        {
+          "box": [
+            1100,
+            3534,
+            1270,
+            3570
+          ],
+          "confidence": 91.263565,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$120.00",
+          "token_indices": [
+            163
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "70ad31080de12b3ce67ee296319a8df0e94b592826f97a131ceacb5160b31b14",
+      "clean_sha256": "5499e275e0af767e6c4eca2cefb92c25e87c69cf6100592903f9ecf8f7a43fdf",
+      "clean_target": "120.00",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1102,
+        3343,
+        1292,
+        3403
+      ],
+      "height": 3823,
+      "image_ref": "prepared/clean/c00019.png",
+      "manual_amount_box": [
+        1102,
+        3343,
+        1292,
+        3403
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "ca654ed526d9fc92c186315b50f7768ea42a256bee2598fdb5d5ea8f54d8e2fc"
+      },
+      "other_total_boxes": [
+        [
+          170,
+          2858,
+          305,
+          2912
+        ],
+        [
+          614,
+          2858,
+          750,
+          2912
+        ],
+        [
+          1180,
+          2852,
+          1325,
+          2905
+        ],
+        [
+          1109,
+          3235,
+          1290,
+          3281
+        ],
+        [
+          1100,
+          3466,
+          1290,
+          3510
+        ],
+        [
+          1100,
+          3534,
+          1270,
+          3570
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        170,
+        2858,
+        305,
+        2912
+      ],
+      "record_id": "collected_receipts/external_test/c00019",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. OCR proposal incorrectly selected a line-item amount. Manual box selects the summary TOTAL $120.00. Six outside-band $120.00 copies occur in the item row, subtotal, cash, and paid fields; exact manual bounds merit human confirmation.",
+      "status": "include",
+      "total_band": [
+        0,
+        3283,
+        1524,
+        3463
+      ],
+      "visually_reviewed": true,
+      "width": 1524
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1432,
+            1326,
+            1666,
+            1405
+          ],
+          "confidence": 78.694885,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$12 06",
+          "token_indices": [
+            132,
+            133
+          ]
+        },
+        {
+          "box": [
+            1434,
+            1410,
+            1670,
+            1486
+          ],
+          "confidence": 83.017136,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$12.06",
+          "token_indices": [
+            135
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "ba2286f6f131532524366d1225d40644b695b7e2c96eb2ab4aee08903aae2aed",
+      "clean_sha256": "98d023bdb96ed4c7760aeab26af92fa9608019d71f33e0405ed56413da6a3c88",
+      "clean_target": "12.06",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1432,
+        1326,
+        1666,
+        1405
+      ],
+      "height": 2203,
+      "image_ref": "prepared/clean/c00020.png",
+      "manual_amount_box": [
+        1432,
+        1326,
+        1666,
+        1405
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "ce0b3151436f6bb8bb0b688d09413692f8637362aa52447c4acb85b370139691"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1432,
+        1326,
+        1666,
+        1405
+      ],
+      "record_id": "collected_receipts/external_test/c00020",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Red proposal correctly selects Total 12.06. The card copy directly below overlaps the selected full-width band, so it must not be listed as an outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1247,
+        1762,
+        1484
+      ],
+      "visually_reviewed": true,
+      "width": 1762
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1798,
+            1545,
+            2069,
+            1635
+          ],
+          "confidence": 47.972511,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$20.84",
+          "token_indices": [
+            45
+          ]
+        },
+        {
+          "box": [
+            1788,
+            1776,
+            2068,
+            1865
+          ],
+          "confidence": 62.984043,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$20.84",
+          "token_indices": [
+            53
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "c1e28fe85a21db10276a2fba72aa1acc06ffe0b0d159e8562a7ad62bf37ee86e",
+      "clean_sha256": "ab30bb6328246d479970388c21c9bc7bdd8b16ba5350c36ae1cd6d98dab14059",
+      "clean_target": "20.84",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1798,
+        1545,
+        2069,
+        1635
+      ],
+      "height": 3677,
+      "image_ref": "prepared/clean/c00021.png",
+      "manual_amount_box": [
+        1798,
+        1545,
+        2069,
+        1635
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "9b796d9f2650325ee49808cbf3570c980c473cb2288f8fe4f80907923b855c9e"
+      },
+      "other_total_boxes": [
+        [
+          1788,
+          1776,
+          2068,
+          1865
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1798,
+        1545,
+        2069,
+        1635
+      ],
+      "record_id": "collected_receipts/external_test/c00021",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Red proposal correctly selects Total 20.84; Mastercard copy is the outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1455,
+        2287,
+        1725
+      ],
+      "visually_reviewed": true,
+      "width": 2287
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1137,
+            2410,
+            1293,
+            2472
+          ],
+          "confidence": 94.562706,
+          "label_distance": 44,
+          "label_score": 1,
+          "text": "28.91",
+          "token_indices": [
+            159
+          ]
+        },
+        {
+          "box": [
+            515,
+            2481,
+            674,
+            2555
+          ],
+          "confidence": 92.283356,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "28.91",
+          "token_indices": [
+            162
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "2859ef02f4f53e3e00e045944d6d44b45d02eabec62e79ddb91a16f65db1351b",
+      "clean_sha256": "13a4b77d012d76223acc6635945ca6527156ea93d0fca478c6f060f83b55bf92",
+      "clean_target": "28.91",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1235,
+        2202,
+        1396,
+        2272
+      ],
+      "height": 3743,
+      "image_ref": "prepared/clean/c00024.png",
+      "manual_amount_box": [
+        1235,
+        2202,
+        1396,
+        2272
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "181da7944db578f5f56e097aed796beb10dc2b82955b49fc1f8574b9de898bc6"
+      },
+      "other_total_boxes": [
+        [
+          1137,
+          2410,
+          1293,
+          2472
+        ],
+        [
+          515,
+          2481,
+          674,
+          2555
+        ],
+        [
+          1234,
+          2708,
+          1395,
+          2778
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1137,
+        2410,
+        1293,
+        2472
+      ],
+      "record_id": "collected_receipts/external_test/c00024",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the main grocery BALANCE 28.91. The later REF# TOTAL, PURCHASE, and debit copies are outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        2132,
+        1594,
+        2342
+      ],
+      "visually_reviewed": true,
+      "width": 1594
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "98399243ba21f0f768c216b13a3b1cc545cff30be81237d207c03d5d2efc9e6b",
+      "clean_sha256": "aeca4153478805f362fdbda3b6001a65f13b5146d006f003db993c847758f66a",
+      "clean_target": "22.54",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1165,
+        3420,
+        1362,
+        3490
+      ],
+      "height": 3994,
+      "image_ref": "prepared/clean/c00026.png",
+      "manual_amount_box": [
+        1165,
+        3420,
+        1362,
+        3490
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "afa3d6be6d3f5801868643d38155e7f9bc018b28458034103175fa18a6a38d4d"
+      },
+      "other_total_boxes": [
+        [
+          763,
+          1025,
+          967,
+          1096
+        ],
+        [
+          1167,
+          3572,
+          1364,
+          3643
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00026",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Manual box selects the bold sale Total $22.54 near the receipt bottom. The earlier terminal TOTAL and later Paid With total are outside-band duplicates; exact manual bounds merit confirmation.",
+      "status": "include",
+      "total_band": [
+        0,
+        3350,
+        1509,
+        3560
+      ],
+      "visually_reviewed": true,
+      "width": 1509
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "5a690e3f6e127ac89c950bd4be5ba44d435d8710debfd2cd106816e88dfce5a3",
+      "clean_sha256": "6070d3cbb32ebfa1bc20580adbcb416bf9bdbb9dcdc94569f21e9d7c164ba3ff",
+      "clean_target": "15.44",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        633,
+        914,
+        760,
+        940
+      ],
+      "height": 1774,
+      "image_ref": "prepared/clean/c00027.png",
+      "manual_amount_box": [
+        633,
+        914,
+        760,
+        940
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "72e0d09d4a745faad0ae49340b9036a0d9e0e582dd71eede65e23e3ebd5b852f"
+      },
+      "other_total_boxes": [
+        [
+          637,
+          970,
+          761,
+          994
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00027",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Final Total $15.44; Visa Tendered copy is outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        888,
+        887,
+        966
+      ],
+      "visually_reviewed": true,
+      "width": 887
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            630,
+            905,
+            698,
+            926
+          ],
+          "confidence": 95.280312,
+          "label_distance": 66,
+          "label_score": 2,
+          "text": "$90.18",
+          "token_indices": [
+            123
+          ]
+        },
+        {
+          "box": [
+            630,
+            858,
+            698,
+            879
+          ],
+          "confidence": 95.744942,
+          "label_distance": 63,
+          "label_score": 1,
+          "text": "$90.18",
+          "token_indices": [
+            115
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "a39c8210629736477de070d9b16295ef1473bad14f966ad9f5d9c95e75b023ea",
+      "clean_sha256": "01c3fe1d5a10c5f28ae09c1bbc2182d3387cab9ac86c7776cc1aa8f34a79b3c8",
+      "clean_target": "90.18",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        630,
+        858,
+        698,
+        879
+      ],
+      "height": 1774,
+      "image_ref": "prepared/clean/c00028.png",
+      "manual_amount_box": [
+        630,
+        858,
+        698,
+        879
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "7039055b3d1b01b51de6272f722dc7045a8ca0d3c2bc65ce4339e38dfd5d319e"
+      },
+      "other_total_boxes": [
+        [
+          630,
+          905,
+          698,
+          926
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        630,
+        905,
+        698,
+        926
+      ],
+      "record_id": "collected_receipts/external_test/c00028",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the TOTAL line, not the red-proposed debit payment copy.",
+      "status": "include",
+      "total_band": [
+        0,
+        837,
+        887,
+        900
+      ],
+      "visually_reviewed": true,
+      "width": 887
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            682,
+            1058,
+            777,
+            1095
+          ],
+          "confidence": 75.665405,
+          "label_distance": 138,
+          "label_score": 1,
+          "text": "$46. 48",
+          "token_indices": [
+            105,
+            106
+          ]
+        },
+        {
+          "box": [
+            680,
+            1141,
+            773,
+            1166
+          ],
+          "confidence": 76.674927,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$46. 48",
+          "token_indices": [
+            110,
+            111
+          ]
+        },
+        {
+          "box": [
+            680,
+            1181,
+            773,
+            1206
+          ],
+          "confidence": 83.537483,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$46.48",
+          "token_indices": [
+            115
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "bcea590463d9f825840097fa39a332f886b0bd174bd2ac3ed77c7390b42f68aa",
+      "clean_sha256": "a5cea49333fc631f1c56a652c224de4fd83c434c65e0da382c2d74fbc734f0de",
+      "clean_target": "46.48",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        682,
+        1058,
+        777,
+        1095
+      ],
+      "height": 1688,
+      "image_ref": "prepared/clean/c00029.png",
+      "manual_amount_box": [
+        682,
+        1058,
+        777,
+        1095
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "fe091fc5458817607b7b035b602bc6a95a156ba68bc86486039591a0686793bf"
+      },
+      "other_total_boxes": [
+        [
+          680,
+          1141,
+          773,
+          1166
+        ],
+        [
+          680,
+          1181,
+          773,
+          1206
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        682,
+        1058,
+        777,
+        1095
+      ],
+      "record_id": "collected_receipts/external_test/c00029",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Total is correct; Tendered and Visa copies are outside the band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1021,
+        932,
+        1132
+      ],
+      "visually_reviewed": true,
+      "width": 932
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            750,
+            664,
+            813,
+            685
+          ],
+          "confidence": 93.466614,
+          "label_distance": 104,
+          "label_score": 1,
+          "text": "$8.88",
+          "token_indices": [
+            46
+          ]
+        },
+        {
+          "box": [
+            751,
+            706,
+            814,
+            728
+          ],
+          "confidence": 65.773438,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$8.88",
+          "token_indices": [
+            51
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "2c6481cfc61c9a311175301bffac282178c30538386a90e240e03b6c79b1c4ed",
+      "clean_sha256": "9b81804cb5095c9eb8fe775673ab6e56859efec76b54c989f15ee42012d94590",
+      "clean_target": "8.88",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        750,
+        664,
+        813,
+        685
+      ],
+      "height": 1536,
+      "image_ref": "prepared/clean/c00030.png",
+      "manual_amount_box": [
+        750,
+        664,
+        813,
+        685
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "59fd3ada4cc9c4d16dfc995ebff89e52ca822dc30aac955f44417cb8d298b681"
+      },
+      "other_total_boxes": [
+        [
+          751,
+          706,
+          814,
+          728
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        750,
+        664,
+        813,
+        685
+      ],
+      "record_id": "collected_receipts/external_test/c00030",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. TOTAL $8.88; Mastercard charge copy starts at the band boundary and is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        643,
+        1024,
+        706
+      ],
+      "visually_reviewed": true,
+      "width": 1024
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            739,
+            1134,
+            832,
+            1162
+          ],
+          "confidence": 86.99395,
+          "label_distance": 450,
+          "label_score": 1,
+          "text": "$12.50",
+          "token_indices": [
+            61
+          ]
+        },
+        {
+          "box": [
+            739,
+            1094,
+            832,
+            1122
+          ],
+          "confidence": 93.818573,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$12.50",
+          "token_indices": [
+            58
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "fff114814ec1e95c687183565ac2b62c43ef6a74ac9f46f9b633fda066733cf1",
+      "clean_sha256": "c8179cdc147e46d43ae0ad0aa88ab473bad03cfae8b22ab01203a4e78b514d5f",
+      "clean_target": "12.50",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        739,
+        1134,
+        832,
+        1162
+      ],
+      "height": 1536,
+      "image_ref": "prepared/clean/c00031.png",
+      "manual_amount_box": [
+        739,
+        1134,
+        832,
+        1162
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "c2e3833e423183fcd526a28afd26950663cc32939bc8a56fba1b2d4e682c6865"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        739,
+        1134,
+        832,
+        1162
+      ],
+      "record_id": "collected_receipts/external_test/c00031",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Total $12.50 is correct. Equal subtotal overlaps the derived total band, so it is not an outside-band duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        1106,
+        1024,
+        1190
+      ],
+      "visually_reviewed": true,
+      "width": 1024
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            560,
+            1109,
+            613,
+            1122
+          ],
+          "confidence": 93.82531,
+          "label_distance": 165,
+          "label_score": 1,
+          "text": "114.27",
+          "token_indices": [
+            380
+          ]
+        },
+        {
+          "box": [
+            561,
+            1251,
+            615,
+            1265
+          ],
+          "confidence": 95.486473,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "114.27",
+          "token_indices": [
+            405
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "4d45c28f5781fc479a3d95890b5a7b279dab34d2675abec8d0e6090963eb6f1a",
+      "clean_sha256": "47da8b377fe2ad877518e6bc001461388e6f4c5a95c28db5edee2be1cb11ac73",
+      "clean_target": "114.27",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        560,
+        1109,
+        613,
+        1122
+      ],
+      "height": 1817,
+      "image_ref": "prepared/clean/c00032.png",
+      "manual_amount_box": [
+        560,
+        1109,
+        613,
+        1122
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "611e4e278298294bcf364d37ad42096d0293f38b1f3ae821b80407d17a39bbb7"
+      },
+      "other_total_boxes": [
+        [
+          561,
+          1251,
+          615,
+          1265
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        560,
+        1109,
+        613,
+        1122
+      ],
+      "record_id": "collected_receipts/external_test/c00032",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. BALANCE 114.27 is the final amount; Visa copy is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1096,
+        866,
+        1135
+      ],
+      "visually_reviewed": true,
+      "width": 866
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "81653e9b82c7844a4429b2147b1c675d8c301a20d16255892b070aa5fc202d14",
+      "clean_sha256": "aa06ade484e06e444a0b6a391ab54b0ab7db55145ee4180ed70bda85930c6403",
+      "clean_target": "15.62",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        642,
+        1068,
+        699,
+        1087
+      ],
+      "height": 1727,
+      "image_ref": "prepared/clean/c00035.png",
+      "manual_amount_box": [
+        642,
+        1068,
+        699,
+        1087
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "c1e5d8a17ed528d5f0b960e2d3274b72ce03f0c5b8902dff49f6ec3412970cd2"
+      },
+      "other_total_boxes": [
+        [
+          642,
+          1249,
+          699,
+          1268
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00035",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Take-Out Total 15.62; Cashless copy overlaps the band and is omitted, Transaction Amount copy is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1049,
+        911,
+        1106
+      ],
+      "visually_reviewed": true,
+      "width": 911
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            891,
+            1442,
+            1034,
+            1488
+          ],
+          "confidence": 94.524307,
+          "label_distance": 612,
+          "label_score": 1,
+          "text": "$15.82",
+          "token_indices": [
+            76
+          ]
+        },
+        {
+          "box": [
+            891,
+            1620,
+            1033,
+            1666
+          ],
+          "confidence": 95.041718,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$15.82",
+          "token_indices": [
+            83
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "b50535c06acb8d61c59424e96db4c9e71618606f0e23755c63fe17b3d9936851",
+      "clean_sha256": "256a5f85f388c2f8b83c3024985c98a698ad07df3d6fd1390b72a2d8670e322e",
+      "clean_target": "15.82",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        891,
+        1442,
+        1034,
+        1488
+      ],
+      "height": 2287,
+      "image_ref": "prepared/clean/c00036.png",
+      "manual_amount_box": [
+        891,
+        1442,
+        1034,
+        1488
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "ea75a9c66ffdcf5f9e72134adaf4136f0f8d47116d08b772d0ba5f838c0afd48"
+      },
+      "other_total_boxes": [
+        [
+          891,
+          1620,
+          1033,
+          1666
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        891,
+        1442,
+        1034,
+        1488
+      ],
+      "record_id": "collected_receipts/external_test/c00036",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Total $15.82; Mastercard copy outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1396,
+        1125,
+        1534
+      ],
+      "visually_reviewed": true,
+      "width": 1125
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1011,
+            1822,
+            1178,
+            1880
+          ],
+          "confidence": 84.335968,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$15.27",
+          "token_indices": [
+            81
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "30a3411c24fbbd8e01354000e46e6bd69a34cbb425b72c910fc02f044c149933",
+      "clean_sha256": "61947a27e0937c7544adfeddf2e3446ca26f8807f1e86fc8d51609db8cf05445",
+      "clean_target": "15.27",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1005,
+        1617,
+        1171,
+        1674
+      ],
+      "height": 2596,
+      "image_ref": "prepared/clean/c00037.png",
+      "manual_amount_box": [
+        1005,
+        1617,
+        1171,
+        1674
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "5274f84ca3258a6e6b1b20372191e9beed91eada20ba3600c965d5d1e55edd9b"
+      },
+      "other_total_boxes": [
+        [
+          1011,
+          1822,
+          1178,
+          1880
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1011,
+        1822,
+        1178,
+        1880
+      ],
+      "record_id": "collected_receipts/external_test/c00037",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Red proposal was the Visa payment. Use the earlier Total $15.27; Visa copy outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1560,
+        1257,
+        1731
+      ],
+      "visually_reviewed": true,
+      "width": 1257
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "aefa20c17b31e8edacac51ae41bd5983a127e3782309f0845da82f26b82c03c9",
+      "clean_sha256": "99b23d825d83b4d8201389fc0800c250fe64b6660be25991b2bf4b04121f43dd",
+      "clean_target": "5.95",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        530,
+        2354,
+        722,
+        2412
+      ],
+      "height": 2452,
+      "image_ref": "prepared/clean/c00039.png",
+      "manual_amount_box": [
+        530,
+        2354,
+        722,
+        2412
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "948808fb38a3a5c8d24284d6e70e930257cf92453fc7eb47eba2d23f41c51d35"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00039",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Bottom Total $5.95; the earlier $4.95 is the pre-tip amount, not a duplicate.",
+      "status": "include",
+      "total_band": [
+        0,
+        2296,
+        1363,
+        2452
+      ],
+      "visually_reviewed": true,
+      "width": 1363
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1069,
+            1207,
+            1251,
+            1281
+          ],
+          "confidence": 95.949791,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$18.74",
+          "token_indices": [
+            76
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "df12861b0f141ba1a306e9a73344c965b81013ca5b6fe67e1517e8e0a00044d6",
+      "clean_sha256": "5b91895b988f540f37ebe3453c96c759147ffaab1f564bf1e993345dcd88e9cf",
+      "clean_target": "18.74",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1069,
+        1207,
+        1251,
+        1281
+      ],
+      "height": 1281,
+      "image_ref": "prepared/clean/c00049.png",
+      "manual_amount_box": [
+        1069,
+        1207,
+        1251,
+        1281
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "9c5f7952d215f54327898796f4c3f024632cb72b982777b8a0486a1524f68fb0"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1069,
+        1207,
+        1251,
+        1281
+      ],
+      "record_id": "collected_receipts/external_test/c00049",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Cropped receipt ends at Total $18.74; no other copy is visible.",
+      "status": "include",
+      "total_band": [
+        0,
+        1133,
+        1322,
+        1281
+      ],
+      "visually_reviewed": true,
+      "width": 1322
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1273,
+            1228,
+            1436,
+            1292
+          ],
+          "confidence": 53.914253,
+          "label_distance": 986,
+          "label_score": 1,
+          "text": "$4.99",
+          "token_indices": [
+            56
+          ]
+        },
+        {
+          "box": [
+            1274,
+            1296,
+            1437,
+            1363
+          ],
+          "confidence": 87.207993,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$4.99",
+          "token_indices": [
+            59
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "1b8723123c81b98ef76f2effc4a99d3746669c55ff97195daffe526d0f83e160",
+      "clean_sha256": "1b650f1a5a474f154c6c553fa3103c7e1f24d1c4a4621ab983b0096aea37c5d4",
+      "clean_target": "4.99",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1273,
+        1228,
+        1436,
+        1292
+      ],
+      "height": 1936,
+      "image_ref": "prepared/clean/c00050.png",
+      "manual_amount_box": [
+        1273,
+        1228,
+        1436,
+        1292
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "fd2a5995791da31aaa40c77c19228906e5b5de24842969c1ff14e51c07c2c9cf"
+      },
+      "other_total_boxes": [
+        [
+          1284,
+          1841,
+          1447,
+          1903
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1273,
+        1228,
+        1436,
+        1292
+      ],
+      "record_id": "collected_receipts/external_test/c00050",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Balance to pay $4.99; Mastercard copy overlaps its band and is omitted, lower TOTAL PURCHASE copy is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1164,
+        1512,
+        1356
+      ],
+      "visually_reviewed": true,
+      "width": 1512
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1079,
+            1852,
+            1266,
+            1932
+          ],
+          "confidence": 85.040756,
+          "label_distance": 904,
+          "label_score": 1,
+          "text": "$15.35",
+          "token_indices": [
+            84
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "bc54aaec7d401f2070d37a5821813c53790b60b4a5987acbbd4396707f0d7439",
+      "clean_sha256": "c6976aff43ed508b10f77f375c840fc4c5009dcd820948e20cc7b2d216841ceb",
+      "clean_target": "15.35",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1079,
+        1852,
+        1266,
+        1932
+      ],
+      "height": 1990,
+      "image_ref": "prepared/clean/c00051.png",
+      "manual_amount_box": [
+        1079,
+        1852,
+        1266,
+        1932
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "ef0c64eaa177b24626e965fdabd9c3036bdadb069352c50ac8110d98eaaaa7d4"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1079,
+        1852,
+        1266,
+        1932
+      ],
+      "record_id": "collected_receipts/external_test/c00051",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Final Total $15.35 at cropped bottom; no other visible copy.",
+      "status": "include",
+      "total_band": [
+        0,
+        1772,
+        1307,
+        1990
+      ],
+      "visually_reviewed": true,
+      "width": 1307
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "79551704d0066a28cf5aa41236f57a1f68bf1cd923030729935506097f8d3e9f",
+      "clean_sha256": "ead74aa75a33728843858165395374080d8e5e9c9cc50e5a9c69e6856ecc5e79",
+      "clean_target": "15.82",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1054,
+        1886,
+        1227,
+        1945
+      ],
+      "height": 1983,
+      "image_ref": "prepared/clean/c00052.png",
+      "manual_amount_box": [
+        1054,
+        1886,
+        1227,
+        1945
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "5090c1bc3aa4c7de123f0eedd1317b05f7e011adf7db439c90e0b1731c27abcc"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00052",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Final Total $15.82 at cropped bottom; no other visible copy.",
+      "status": "include",
+      "total_band": [
+        0,
+        1827,
+        1313,
+        1983
+      ],
+      "visually_reviewed": true,
+      "width": 1313
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1022,
+            1857,
+            1179,
+            1909
+          ],
+          "confidence": 44.967705,
+          "label_distance": 829,
+          "label_score": 1,
+          "text": "$55.96",
+          "token_indices": [
+            76
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "4506135e2b20199ad2387f1743de5884928ede2e43023009d4e894ee9ffaa056",
+      "clean_sha256": "73f8bdbfa72ce0016dfc09635b571839b2fc0be4a6164a512cecd82f8e40283b",
+      "clean_target": "55.96",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1022,
+        1857,
+        1179,
+        1909
+      ],
+      "height": 1967,
+      "image_ref": "prepared/clean/c00054.png",
+      "manual_amount_box": [
+        1022,
+        1857,
+        1179,
+        1909
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "53e3a15b2e07888e0c0289653aaec4fb15d7b69d1b6613ae33c4923b3d485a4c"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1022,
+        1857,
+        1179,
+        1909
+      ],
+      "record_id": "collected_receipts/external_test/c00054",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Final Total $55.96; no duplicate visible.",
+      "status": "include",
+      "total_band": [
+        0,
+        1805,
+        1302,
+        1961
+      ],
+      "visually_reviewed": true,
+      "width": 1302
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1048,
+            1535,
+            1183,
+            1585
+          ],
+          "confidence": 88.763321,
+          "label_distance": 164,
+          "label_score": 1,
+          "text": "$3.02",
+          "token_indices": [
+            68
+          ]
+        },
+        {
+          "box": [
+            1050,
+            1642,
+            1183,
+            1689
+          ],
+          "confidence": 89.753197,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$3.02",
+          "token_indices": [
+            75
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "a50ac2300c66100cc0ca224e35f1f9459c78b03c699aadef588201a653f7b76d",
+      "clean_sha256": "4ff21701569b7f052009c3b026415a5f5e5de51a365df6bfcec88d083054e9c5",
+      "clean_target": "3.02",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1048,
+        1535,
+        1183,
+        1585
+      ],
+      "height": 3574,
+      "image_ref": "prepared/clean/c00059.png",
+      "manual_amount_box": [
+        1048,
+        1535,
+        1183,
+        1585
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "67fd38cd4bf76e5bca1cc73752bdbf2129a704b081d63a925bb95ae6b47c4f15"
+      },
+      "other_total_boxes": [
+        [
+          1050,
+          1642,
+          1183,
+          1689
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1048,
+        1535,
+        1183,
+        1585
+      ],
+      "record_id": "collected_receipts/external_test/c00059",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. TOTAL $3.02; Visa charge copy outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1485,
+        1227,
+        1635
+      ],
+      "visually_reviewed": true,
+      "width": 1227
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1063,
+            1287,
+            1195,
+            1340
+          ],
+          "confidence": 93.119408,
+          "label_distance": 863,
+          "label_score": 1,
+          "text": "$9.86",
+          "token_indices": [
+            63
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "34705ab878d24d70bcac311a6661cc2198bd378ae6a5919f390720b5c2ee31b3",
+      "clean_sha256": "a626d83de24c8b4742ae5ddba3b131373eed786e3e357b6700f30f4f5c743093",
+      "clean_target": "9.86",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1063,
+        1287,
+        1195,
+        1340
+      ],
+      "height": 2542,
+      "image_ref": "prepared/clean/c00060.png",
+      "manual_amount_box": [
+        1063,
+        1287,
+        1195,
+        1340
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "92b0f32b7bb23f81d5d2e8c395c577d5a3abf0db94325fad41659aba757febfe"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1063,
+        1287,
+        1195,
+        1340
+      ],
+      "record_id": "collected_receipts/external_test/c00060",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Final Total $9.86; payment section does not repeat the amount.",
+      "status": "include",
+      "total_band": [
+        0,
+        1234,
+        1339,
+        1393
+      ],
+      "visually_reviewed": true,
+      "width": 1339
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            982,
+            1540,
+            1107,
+            1587
+          ],
+          "confidence": 79.024582,
+          "label_distance": 155,
+          "label_score": 1,
+          "text": "$5.49",
+          "token_indices": [
+            78
+          ]
+        },
+        {
+          "box": [
+            981,
+            1440,
+            1107,
+            1485
+          ],
+          "confidence": 95.038826,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$5.49",
+          "token_indices": [
+            71
+          ]
+        },
+        {
+          "box": [
+            982,
+            1641,
+            1108,
+            1685
+          ],
+          "confidence": 89.646851,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$5.49",
+          "token_indices": [
+            85
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "be313b7fc40cef02e24da5c197c9c27eda7443eda3fa70aacf4826fc35db2106",
+      "clean_sha256": "3ecd75a11488309ee42d393604198fef1f906265b6ed88f8bb02716c7753f390",
+      "clean_target": "5.49",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        982,
+        1540,
+        1107,
+        1587
+      ],
+      "height": 3485,
+      "image_ref": "prepared/clean/c00061.png",
+      "manual_amount_box": [
+        982,
+        1540,
+        1107,
+        1587
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "61eab71da66435c3caab85812c67f6026a4a96043fb637ff52bf34d9d5dbbf54"
+      },
+      "other_total_boxes": [
+        [
+          981,
+          1440,
+          1107,
+          1485
+        ],
+        [
+          982,
+          1641,
+          1108,
+          1685
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        982,
+        1540,
+        1107,
+        1587
+      ],
+      "record_id": "collected_receipts/external_test/c00061",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. TOTAL $5.49; subtotal and Mastercard charge copies are outside. Item offer strings are not semantic copies of the total.",
+      "status": "include",
+      "total_band": [
+        0,
+        1493,
+        1179,
+        1634
+      ],
+      "visually_reviewed": true,
+      "width": 1179
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "cf87a7b2300a9a9902fe6f81ae6035cd64effb5bbcd15d6d86d0093eef978106",
+      "clean_sha256": "506c3061476be0d36432fe2c5edbfa44b0a67f0f36e1bd846a7cb2dfd09e6823",
+      "clean_target": "33.52",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        944,
+        1528,
+        1079,
+        1578
+      ],
+      "height": 1666,
+      "image_ref": "prepared/clean/c00065.png",
+      "manual_amount_box": [
+        944,
+        1528,
+        1079,
+        1578
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "0cf905bd3739e79b7aec7804c33e377ce29784b440aa81d396506cf9eaa8adf0"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00065",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. BALANCE 33.52 is the final amount; no other visible copy within the source image.",
+      "status": "include",
+      "total_band": [
+        0,
+        1478,
+        1322,
+        1628
+      ],
+      "visually_reviewed": true,
+      "width": 1322
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            2105,
+            2008,
+            2306,
+            2077
+          ],
+          "confidence": 49.265373,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$15 96",
+          "token_indices": [
+            71,
+            72
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "ed85ad141305b3b8dbc6e71e8d31cc8b6b9dbac4507b5b1e6f9b05d241ae65b6",
+      "clean_sha256": "a68ee369a8d25b66656ce5d32b82b19996901c3d8b053db1176578ea35c24f9a",
+      "clean_target": "15.96",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        2098,
+        1927,
+        2302,
+        1994
+      ],
+      "height": 5712,
+      "image_ref": "prepared/clean/c00066.png",
+      "manual_amount_box": [
+        2098,
+        1927,
+        2302,
+        1994
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "30d448f547b2f4f83d40b571685402224d995b874f914b2b1134b5da3a54b43b"
+      },
+      "other_total_boxes": [
+        [
+          2085,
+          1759,
+          2287,
+          1818
+        ],
+        [
+          2404,
+          3898,
+          2654,
+          3986
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        2105,
+        2008,
+        2306,
+        2077
+      ],
+      "record_id": "collected_receipts/external_test/c00066",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use TOTAL $15.96, not red-proposed Visa. Subtotal and lower USD$ payment total are outside; adjacent Visa overlaps the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1860,
+        4284,
+        2061
+      ],
+      "visually_reviewed": true,
+      "width": 4284
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1717,
+            1493,
+            1865,
+            1550
+          ],
+          "confidence": 47.91943,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$5.54",
+          "token_indices": [
+            59
+          ]
+        },
+        {
+          "box": [
+            1717,
+            1641,
+            1864,
+            1698
+          ],
+          "confidence": 53.444782,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$5 54",
+          "token_indices": [
+            65,
+            66
+          ]
+        },
+        {
+          "box": [
+            1718,
+            1789,
+            1865,
+            1846
+          ],
+          "confidence": 51.886604,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$5 54",
+          "token_indices": [
+            69,
+            70
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "a3d196ee87015009b74a44255699eb9c02106c215374b3fe98f2792bf66d7b56",
+      "clean_sha256": "0b713c42bb87c6e486c9ee6fb53065512d92daccd4a5153a7b6e20959cd270a0",
+      "clean_target": "5.54",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1717,
+        1641,
+        1864,
+        1698
+      ],
+      "height": 4032,
+      "image_ref": "prepared/clean/c00067.png",
+      "manual_amount_box": [
+        1717,
+        1641,
+        1864,
+        1698
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "32bdcf5978cf1b101fd53efa90c510424cc4fa0c237e8dcb81f040d0d1e6f97f"
+      },
+      "other_total_boxes": [
+        [
+          1717,
+          1493,
+          1865,
+          1550
+        ],
+        [
+          1718,
+          1789,
+          1865,
+          1846
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1717,
+        1493,
+        1865,
+        1550
+      ],
+      "record_id": "collected_receipts/external_test/c00067",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use Total $5.54, not red-proposed subtotal; subtotal and Credit copies are outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1584,
+        3024,
+        1755
+      ],
+      "visually_reviewed": true,
+      "width": 3024
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "e7ace0da8fb1289182ea05f5736f33af82258cb9f0cd9c3d1c8c58d3a4c6d856",
+      "clean_sha256": "e8955fbd636a9e60e642f727b1e8ec9f57474c402a34c1c849575491b3d53862",
+      "clean_target": "324.45",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        734,
+        1500,
+        822,
+        1523
+      ],
+      "height": 2622,
+      "image_ref": "prepared/clean/c00068.png",
+      "manual_amount_box": [
+        734,
+        1500,
+        822,
+        1523
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "796a38469877691b7daa0cb02dd8e53e328f5396c62ac71432fdfa34e5d470a0"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00068",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Restaurant Total $324.45; suggested-tip totals are different values.",
+      "status": "include",
+      "total_band": [
+        0,
+        1477,
+        1206,
+        1546
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            763,
+            825,
+            863,
+            864
+          ],
+          "confidence": 93.980141,
+          "label_distance": 137,
+          "label_score": 1,
+          "text": "15.00",
+          "token_indices": [
+            176
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "e9c537577bf79b6b26a6b1bea0ed488cccdfb485e263e9333f9f0b2986acd4af",
+      "clean_sha256": "39098bb8889c64176fd507192defd7858bb17264e9d1683222b4f7b7ba22e19a",
+      "clean_target": "15.00",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        763,
+        825,
+        863,
+        864
+      ],
+      "height": 2622,
+      "image_ref": "prepared/clean/c00069.png",
+      "manual_amount_box": [
+        763,
+        825,
+        863,
+        864
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "410e11731b77555633224a74fe6585c0400151bad15c59dedb14b27a103430e3"
+      },
+      "other_total_boxes": [
+        [
+          767,
+          921,
+          861,
+          945
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        763,
+        825,
+        863,
+        864
+      ],
+      "record_id": "collected_receipts/external_test/c00069",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. TOTAL 15.00; Visa/account payment copy is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        786,
+        1206,
+        903
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "ea01db7a4802b5be4960ba8bca47d9bb94f74baf998f25409425ef6baa4fbe28",
+      "clean_sha256": "98cf65a7db4b9f58d671c388e87b4e4fa5ac217738da105f85a9333c4ac4ddc1",
+      "clean_target": "71.33",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        660,
+        738,
+        839,
+        782
+      ],
+      "height": 1832,
+      "image_ref": "prepared/clean/c00071.png",
+      "manual_amount_box": [
+        660,
+        738,
+        839,
+        782
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "447cb9d58b1638516708eb073ea6b0893c39e79b3ae2f236eeff359ef811ae95"
+      },
+      "other_total_boxes": [
+        [
+          662,
+          625,
+          840,
+          674
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00071",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled TOTAL $71.33; the earlier AMOUNT copy is outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        694,
+        1059,
+        826
+      ],
+      "visually_reviewed": true,
+      "width": 1059
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1864,
+            1465,
+            2071,
+            1512
+          ],
+          "confidence": 81.300476,
+          "label_distance": 355,
+          "label_score": 1,
+          "text": "1.69",
+          "token_indices": [
+            92
+          ]
+        },
+        {
+          "box": [
+            1951,
+            1533,
+            2052,
+            1579
+          ],
+          "confidence": 69.536575,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "1.69",
+          "token_indices": [
+            97
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "05442e5b8a2dd65034d4e0c273df01041ac5ef4469090db82b50fcd5641ba3da",
+      "clean_sha256": "1d1b02c1dda6219edb2d5651bd90f836fb6fd34cd424dc715aeb58785ead3a50",
+      "clean_target": "1.69",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1864,
+        1465,
+        2071,
+        1512
+      ],
+      "height": 4032,
+      "image_ref": "prepared/clean/c00072.png",
+      "manual_amount_box": [
+        1864,
+        1465,
+        2071,
+        1512
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "ae7c4961c113889c8c5f82631c5a91b826d6c85a2f132a2484d58caf697e3825"
+      },
+      "other_total_boxes": [
+        [
+          1331,
+          2011,
+          1547,
+          2064
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1864,
+        1465,
+        2071,
+        1512
+      ],
+      "record_id": "collected_receipts/external_test/c00072",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total 1.69. The adjacent CREDIT copy overlaps the band and is omitted; the distant USD$1.69 copy is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1418,
+        3024,
+        1559
+      ],
+      "visually_reviewed": true,
+      "width": 3024
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "045e24bbe2744be98531b7b964434225e76bb7578f0ac8c49e54a27f4837ae72",
+      "clean_sha256": "05ec4138abb841562fe4995f0322b864f59ab44fd2113032153d1b6274fa76c4",
+      "clean_target": "27.32",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        762,
+        937,
+        852,
+        969
+      ],
+      "height": 1586,
+      "image_ref": "prepared/clean/c00073.png",
+      "manual_amount_box": [
+        762,
+        937,
+        852,
+        969
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "ba7f1287a91cc5d913e48d28fd03d4368bd447a48c745643dc23a36e5d793237"
+      },
+      "other_total_boxes": [
+        [
+          762,
+          1054,
+          862,
+          1090
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00073",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total $27.32; the Visa copy is outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        905,
+        1206,
+        1001
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            639,
+            1863,
+            714,
+            1888
+          ],
+          "confidence": 83.373619,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "60.76",
+          "token_indices": [
+            111
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "98936f55a37b7c671473adce9cdbac26caeac4b0aecb2e3f5dcf532f9f241e4f",
+      "clean_sha256": "ce5df7af5032467697bcf808465bf4a8faecfe17e4e0a6821ab2a4cdb61349ba",
+      "clean_target": "60.76",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        770,
+        1612,
+        844,
+        1636
+      ],
+      "height": 2622,
+      "image_ref": "prepared/clean/c00074.png",
+      "manual_amount_box": [
+        770,
+        1612,
+        844,
+        1636
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "381d9a921061e2f01a9577cdc46db2262acd3e8dba324e275dda7352bfb78c2d"
+      },
+      "other_total_boxes": [
+        [
+          639,
+          1863,
+          714,
+          1888
+        ],
+        [
+          709,
+          2059,
+          785,
+          2083
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        639,
+        1863,
+        714,
+        1888
+      ],
+      "record_id": "collected_receipts/external_test/c00074",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the grocery BALANCE 60.76 rather than the red-proposed payment copy; PAYMENT AMOUNT and Visa copies are outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1588,
+        1206,
+        1660
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            643,
+            1692,
+            708,
+            1710
+          ],
+          "confidence": 88.594856,
+          "label_distance": 156,
+          "label_score": 2,
+          "text": "116,97",
+          "token_indices": [
+            99
+          ]
+        },
+        {
+          "box": [
+            675,
+            1888,
+            740,
+            1905
+          ],
+          "confidence": 93.050491,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "116.97",
+          "token_indices": [
+            118
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "cd2443013d31c4add3480b302768485da2c9c6fafda10b5fdc21ebcff1c545c3",
+      "clean_sha256": "cac7ce1fa126e7f17fb286d1e5c11350c718eafed83a395f0dfa15044b445e9d",
+      "clean_target": "116.97",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        737,
+        1514,
+        801,
+        1532
+      ],
+      "height": 2622,
+      "image_ref": "prepared/clean/c00075.png",
+      "manual_amount_box": [
+        737,
+        1514,
+        801,
+        1532
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "066b52e23069299d8738a761098e69e4ff3976a6c9f6692213499cb14ce59d80"
+      },
+      "other_total_boxes": [
+        [
+          643,
+          1692,
+          708,
+          1710
+        ],
+        [
+          675,
+          1888,
+          740,
+          1905
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        643,
+        1692,
+        708,
+        1710
+      ],
+      "record_id": "collected_receipts/external_test/c00075",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the grocery BALANCE 116.97 rather than the red-proposed payment copy; PAYMENT AMOUNT and Visa copies are outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1496,
+        1206,
+        1550
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "3a52e80198f8270b8040e4461fc7b5adf22af187b65934dd8238a7db5e0e5497",
+      "clean_sha256": "49cda9a6881be482cf7a730854d46639826bf15412601274707a2062826b9113",
+      "clean_target": "27.85",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        401,
+        1543,
+        589,
+        1640
+      ],
+      "height": 1786,
+      "image_ref": "prepared/clean/c00076.png",
+      "manual_amount_box": [
+        401,
+        1543,
+        589,
+        1640
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "36cc47ed3d3b13b20e1fb9a9e3847fb15508f361c67e8306ef6b39cb017a4b4b"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00076",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Rotated low-contrast DoorDash receipt; the box tightly covers the only printed $27.85 total, but its manual edges should be confirmed.",
+      "status": "include",
+      "total_band": [
+        0,
+        1446,
+        1135,
+        1737
+      ],
+      "visually_reviewed": true,
+      "width": 1135
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            759,
+            1393,
+            861,
+            1423
+          ],
+          "confidence": 96.869453,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$37.34",
+          "token_indices": [
+            101
+          ]
+        },
+        {
+          "box": [
+            762,
+            1448,
+            863,
+            1478
+          ],
+          "confidence": 96.306297,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$37.34",
+          "token_indices": [
+            105
+          ]
+        },
+        {
+          "box": [
+            195,
+            1637,
+            289,
+            1667
+          ],
+          "confidence": 91.902786,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$37.34",
+          "token_indices": [
+            122
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "7ddf869db39bc10eb9a3d014abdef2a721ab3374ac7ad8293f8aa2544a0970c3",
+      "clean_sha256": "64395926acad4d48393f5bd6f635cc4a6ef1520531fd824d2420074d825005bd",
+      "clean_target": "37.34",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        759,
+        1393,
+        861,
+        1423
+      ],
+      "height": 2622,
+      "image_ref": "prepared/clean/c00077.png",
+      "manual_amount_box": [
+        759,
+        1393,
+        861,
+        1423
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "29ad747820791c6d33b432810cd7087c0cc06612592a13cc358db70dfe6d958d"
+      },
+      "other_total_boxes": [
+        [
+          195,
+          1637,
+          289,
+          1667
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        759,
+        1393,
+        861,
+        1423
+      ],
+      "record_id": "collected_receipts/external_test/c00077",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total 37.34. The adjacent card-sale copy overlaps the band; the lower payment-details copy is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1363,
+        1206,
+        1453
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "c9fbc0f1b7f8452a85a11e05e64b08badd301f2b25ed3f8b00f819502139354e",
+      "clean_sha256": "c43495b0bc98d4acc1f04ebb5ccdf4b7c1e3687b983a0bfc7182dff1f4f2300b",
+      "clean_target": "1.04",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        795,
+        1328,
+        866,
+        1354
+      ],
+      "height": 2622,
+      "image_ref": "prepared/clean/c00079.png",
+      "manual_amount_box": [
+        795,
+        1328,
+        866,
+        1354
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "b7b9aeaffa5f4584fafade04cc07e519176ff277faff09b688b92583e317327a"
+      },
+      "other_total_boxes": [
+        [
+          794,
+          1387,
+          868,
+          1412
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00079",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the Target TOTAL $1.04; the Visa Charge copy is outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1302,
+        1206,
+        1380
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "17a004c723433f3a8d4d9159bfc898601ec18716f4c0b24fbb2263691a3992e5",
+      "clean_sha256": "7abc3959d9b76775847eb106e2449651711ccef999c1b451dbf4d8fb127fe1a5",
+      "clean_target": "90.45",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        824,
+        1510,
+        901,
+        1531
+      ],
+      "height": 2622,
+      "image_ref": "prepared/clean/c00080.png",
+      "manual_amount_box": [
+        824,
+        1510,
+        901,
+        1531
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "3e36b3f01b8e77760ce33f810cc3409e2894cd19a315cf40a7c1ac89578d4e9a"
+      },
+      "other_total_boxes": [
+        [
+          825,
+          1562,
+          902,
+          1583
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00080",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the Target TOTAL $90.45; the Visa Charge copy is outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1489,
+        1206,
+        1552
+      ],
+      "visually_reviewed": true,
+      "width": 1206
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1794,
+            2688,
+            1967,
+            2755
+          ],
+          "confidence": 56.543091,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$9.24",
+          "token_indices": [
+            114
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "b8e4da1442f2f4aac67e0750c54b24c56387698032118052100d5164c9953302",
+      "clean_sha256": "9acf614fad7b73e5ee2027dea324d366543313103513800d06a732838d9d8ca5",
+      "clean_target": "9.24",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1793,
+        2483,
+        1965,
+        2613
+      ],
+      "height": 4032,
+      "image_ref": "prepared/clean/c00082.png",
+      "manual_amount_box": [
+        1793,
+        2483,
+        1965,
+        2613
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "0c80167cc5f137189256dc01766d3bdd704cc95d3ae163d5da853d308703a04b"
+      },
+      "other_total_boxes": [
+        [
+          1450,
+          2819,
+          1619,
+          2885
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1794,
+        2688,
+        1967,
+        2755
+      ],
+      "record_id": "collected_receipts/external_test/c00082",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the large GRAND TOTAL $9.24, not the red-proposed Credit copy. Subtotal and Credit overlap the band; CREDIT CARD PURCHASE $9.24 is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        2353,
+        3024,
+        2743
+      ],
+      "visually_reviewed": true,
+      "width": 3024
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1785,
+            1929,
+            1915,
+            1975
+          ],
+          "confidence": 87.301315,
+          "label_distance": 162,
+          "label_score": 1,
+          "text": "$2.39",
+          "token_indices": [
+            77
+          ]
+        },
+        {
+          "box": [
+            1782,
+            1825,
+            1912,
+            1871
+          ],
+          "confidence": 89.475754,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$2.39",
+          "token_indices": [
+            70
+          ]
+        },
+        {
+          "box": [
+            1788,
+            2033,
+            1918,
+            2079
+          ],
+          "confidence": 87.311523,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$2.39",
+          "token_indices": [
+            84
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "581f11edadae13520498db9abaca5b2343fe14bd439c65c4858f683000710b7e",
+      "clean_sha256": "04ec6f3f3c41fde19c1755a50373c58cb423804d33aa7f136a18f382793390cf",
+      "clean_target": "2.39",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1785,
+        1929,
+        1915,
+        1975
+      ],
+      "height": 4032,
+      "image_ref": "prepared/clean/c00086.png",
+      "manual_amount_box": [
+        1785,
+        1929,
+        1915,
+        1975
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "46002e93e2c9f3ef5f661dfe50ace4009c552876ea47f1236716544101212fba"
+      },
+      "other_total_boxes": [
+        [
+          1782,
+          1825,
+          1912,
+          1871
+        ],
+        [
+          1788,
+          2033,
+          1918,
+          2079
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        1785,
+        1929,
+        1915,
+        1975
+      ],
+      "record_id": "collected_receipts/external_test/c00086",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total $2.39; equal Subtotal and Visa Charge copies are both outside the band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1883,
+        3024,
+        2021
+      ],
+      "visually_reviewed": true,
+      "width": 3024
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            977,
+            1408,
+            1101,
+            1455
+          ],
+          "confidence": 86.224037,
+          "label_distance": 768,
+          "label_score": 1,
+          "text": "$8 .83",
+          "token_indices": [
+            76,
+            77
+          ]
+        },
+        {
+          "box": [
+            975,
+            1874,
+            1100,
+            1924
+          ],
+          "confidence": 53.370747,
+          "label_distance": 820,
+          "label_score": 1,
+          "text": "$8 .83",
+          "token_indices": [
+            115,
+            116
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "2edd64c581f95cbdc27c1a8f9581ddc5eff89b08098d5720f745bf41f31fbf1f",
+      "clean_sha256": "e412c933ca506071ecef59fe54a27ac85064aa175a9dd2b20049e01e931d2c73",
+      "clean_target": "8.83",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        977,
+        1408,
+        1101,
+        1455
+      ],
+      "height": 2733,
+      "image_ref": "prepared/clean/c00093.png",
+      "manual_amount_box": [
+        977,
+        1408,
+        1101,
+        1455
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "b01ca05f6ea879f4752301f988b778e14df29ba8dc69bc4148e1cae0da49ada9"
+      },
+      "other_total_boxes": [
+        [
+          975,
+          1874,
+          1100,
+          1924
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        977,
+        1408,
+        1101,
+        1455
+      ],
+      "record_id": "collected_receipts/external_test/c00093",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use BALANCE TO PAY 8.83. The nearby Visa copy overlaps the band; the later TOTAL PURCHASE copy is outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1361,
+        1175,
+        1502
+      ],
+      "visually_reviewed": true,
+      "width": 1175
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            951,
+            1911,
+            1051,
+            1959
+          ],
+          "confidence": 95.092026,
+          "label_distance": 595,
+          "label_score": 1,
+          "text": "9.00",
+          "token_indices": [
+            76
+          ]
+        },
+        {
+          "box": [
+            525,
+            2020,
+            779,
+            2138
+          ],
+          "confidence": 94.931046,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "9.00",
+          "token_indices": [
+            81
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "63b34732edaaca04cb3cc55fd640f8f86ee0d91589b391399d0dbe4ba279ee47",
+      "clean_sha256": "0cdc92886db545c3a708227f8eca8cf8464f0a68cc3d0c8fac8ae921019026ed",
+      "clean_target": "9.00",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        525,
+        2020,
+        779,
+        2138
+      ],
+      "height": 2539,
+      "image_ref": "prepared/clean/c00094.png",
+      "manual_amount_box": [
+        525,
+        2020,
+        779,
+        2138
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "f629cfa22a5a08137a8c7b568cf34c6d9fb7ff6912e1ff9503b09f54be46ec14"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        951,
+        1911,
+        1051,
+        1959
+      ],
+      "record_id": "collected_receipts/external_test/c00094",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Recommend the large centered $9.00 as the final amount. The smaller Amount-row copy overlaps its derived band; confirm which presentation should be primary.",
+      "status": "include",
+      "total_band": [
+        0,
+        1902,
+        1165,
+        2256
+      ],
+      "visually_reviewed": true,
+      "width": 1165
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "df9a34878bc812bddc1f17dfad9e7aff5756f2616b66e85bde8a5032673df56a",
+      "clean_sha256": "6951fa6e6a76e55bb743edaf04c9cd9ed305362f528879f1f697c4100c1fe8fa",
+      "clean_target": "12.28",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        725,
+        1358,
+        838,
+        1395
+      ],
+      "height": 2613,
+      "image_ref": "prepared/clean/c00095.png",
+      "manual_amount_box": [
+        725,
+        1358,
+        838,
+        1395
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "4fe55249d48dbb9b5ef65ac405ce3d6304f4627b7124a69075dc42047e213188"
+      },
+      "other_total_boxes": [
+        [
+          711,
+          1450,
+          821,
+          1486
+        ]
+      ],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00095",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total $12.28; the Visa Tendered copy is outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1321,
+        881,
+        1432
+      ],
+      "visually_reviewed": true,
+      "width": 881
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            919,
+            1574,
+            1207,
+            1706
+          ],
+          "confidence": 62.911034,
+          "label_distance": 548,
+          "label_score": 1,
+          "text": "18.34",
+          "token_indices": [
+            63
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "ac9f8200ca4efc999aa96bd42137a5a3ce150be357c10cf0e08a8cd975e5e756",
+      "clean_sha256": "0a251caceb110bc46ced9d2ec28e4d05c6975328eed6f6dd360817ab13c720e9",
+      "clean_target": "18.34",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        919,
+        1574,
+        1207,
+        1706
+      ],
+      "height": 2308,
+      "image_ref": "prepared/clean/c00096.png",
+      "manual_amount_box": [
+        919,
+        1574,
+        1207,
+        1706
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "00734d7fad34bef40f9c3fc19a916786fe4e3aaada5db3377a8d7aaadba988e4"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        919,
+        1574,
+        1207,
+        1706
+      ],
+      "record_id": "collected_receipts/external_test/c00096",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the large labeled Total 18.34; the CASH copy lies inside its tall derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1442,
+        1426,
+        1838
+      ],
+      "visually_reviewed": true,
+      "width": 1426
+    },
+    {
+      "candidate_boxes": [],
+      "clean_pixel_sha256": "46c8dc1e96510146c34d80afcb97290aa0b97887fe9e0f1c178f06072e5d85a3",
+      "clean_sha256": "5b1fbf92e96beacd7c36ecbe7c4f08f72499d9bc26119f953794e204f01f7237",
+      "clean_target": "32.55",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        859,
+        2404,
+        987,
+        2450
+      ],
+      "height": 2856,
+      "image_ref": "prepared/clean/c00098.png",
+      "manual_amount_box": [
+        859,
+        2404,
+        987,
+        2450
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "06813aecda5564096f70d5cc70389ec537d244480de42a5d112e977b33824bc1"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "no_match",
+      "proposed_amount_box": null,
+      "record_id": "collected_receipts/external_test/c00098",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the signed-card Total $32.55, which matches the clean target; no other 32.55 copy is printed.",
+      "status": "include",
+      "total_band": [
+        0,
+        2358,
+        1128,
+        2496
+      ],
+      "visually_reviewed": true,
+      "width": 1128
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            630,
+            1654,
+            750,
+            1698
+          ],
+          "confidence": 78.662857,
+          "label_distance": 37,
+          "label_score": 1,
+          "text": "79.69",
+          "token_indices": [
+            106
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "576055614b0a9413b33efdc7d82ed794a574ed52aed585600a2830102eb877a6",
+      "clean_sha256": "11e5ea1e8498040964bb9df91adbbe306451394fb5ccef0aa150cbc951978693",
+      "clean_target": "79.69",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        909,
+        1458,
+        1028,
+        1502
+      ],
+      "height": 2689,
+      "image_ref": "prepared/clean/c00099.png",
+      "manual_amount_box": [
+        909,
+        1458,
+        1028,
+        1502
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "45e78bada9d56dd8b483f6dbe63940068f86257a96dfe38b3ec2abb3208d1299"
+      },
+      "other_total_boxes": [
+        [
+          630,
+          1654,
+          750,
+          1698
+        ],
+        [
+          906,
+          1849,
+          1026,
+          1894
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        630,
+        1654,
+        750,
+        1698
+      ],
+      "record_id": "collected_receipts/external_test/c00099",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the grocery BALANCE 79.69 rather than the red-proposed debit TOTAL copy; debit TOTAL and Visa copies are outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1414,
+        1232,
+        1546
+      ],
+      "visually_reviewed": true,
+      "width": 1232
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            826,
+            1392,
+            936,
+            1435
+          ],
+          "confidence": 88.472488,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$4.02",
+          "token_indices": [
+            74
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "99855c8f50272ebf09bed117e871536c734ebaed280be89554418576580b906e",
+      "clean_sha256": "6678f5ab25d5290ac798f1d1ee036957201f704348561a790ade381817857739",
+      "clean_target": "4.02",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        826,
+        1392,
+        936,
+        1435
+      ],
+      "height": 1725,
+      "image_ref": "prepared/clean/c00101.png",
+      "manual_amount_box": [
+        826,
+        1392,
+        936,
+        1435
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "865cb65cd1c298810b5fb9242a1d6e6999b29588f305978090494717638b5dc5"
+      },
+      "other_total_boxes": [
+        [
+          828,
+          1612,
+          966,
+          1657
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        826,
+        1392,
+        936,
+        1435
+      ],
+      "record_id": "collected_receipts/external_test/c00101",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total $4.02; the lower Visa copy is outside the derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1349,
+        1020,
+        1478
+      ],
+      "visually_reviewed": true,
+      "width": 1020
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            733,
+            1594,
+            874,
+            1647
+          ],
+          "confidence": 95.465202,
+          "label_distance": 42,
+          "label_score": 1,
+          "text": "34.95",
+          "token_indices": [
+            93
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "ac1d1235611b334eee2a970ddc02982875358e08d04bbfc62b9643e38b991251",
+      "clean_sha256": "1e49e0d2730242aa354f8930c5023ffb9b80165fcbb7d2f22341f284295e3991",
+      "clean_target": "34.95",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1008,
+        1361,
+        1195,
+        1413
+      ],
+      "height": 2792,
+      "image_ref": "prepared/clean/c00103.png",
+      "manual_amount_box": [
+        1008,
+        1361,
+        1195,
+        1413
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "928d135d72670a44156f9d06007222269b4fee6f6dc66f1a1a6f2ea705449c91"
+      },
+      "other_total_boxes": [
+        [
+          733,
+          1594,
+          874,
+          1647
+        ],
+        [
+          1057,
+          1815,
+          1200,
+          1864
+        ]
+      ],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        733,
+        1594,
+        874,
+        1647
+      ],
+      "record_id": "collected_receipts/external_test/c00103",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the grocery BALANCE 34.95 rather than the red-proposed debit TOTAL copy; debit TOTAL and Visa copies are outside.",
+      "status": "include",
+      "total_band": [
+        0,
+        1309,
+        1500,
+        1465
+      ],
+      "visually_reviewed": true,
+      "width": 1500
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            748,
+            1366,
+            862,
+            1399
+          ],
+          "confidence": 96.119064,
+          "label_distance": 98,
+          "label_score": 1,
+          "text": "$16.77",
+          "token_indices": [
+            87
+          ]
+        },
+        {
+          "box": [
+            748,
+            1291,
+            861,
+            1324
+          ],
+          "confidence": 93.878647,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$16.77",
+          "token_indices": [
+            80
+          ]
+        },
+        {
+          "box": [
+            748,
+            1441,
+            862,
+            1475
+          ],
+          "confidence": 88.677422,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "$16.77",
+          "token_indices": [
+            94
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "c14978444c0fe1b15af354549b8a8fccc76d29e1d47219023d34aa1314fc2fbd",
+      "clean_sha256": "7f2e93e73f5ece77742b4fcbd6c3256e70574f3a4c04160c545df9362e1882ad",
+      "clean_target": "16.77",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": true,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        748,
+        1366,
+        862,
+        1399
+      ],
+      "height": 1840,
+      "image_ref": "prepared/clean/c00106.png",
+      "manual_amount_box": [
+        748,
+        1366,
+        862,
+        1399
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "2eec64d7dab77aefb8848aa23c15b694b346c409c55c152bce641cd751537513"
+      },
+      "other_total_boxes": [
+        [
+          748,
+          1291,
+          861,
+          1324
+        ],
+        [
+          748,
+          1441,
+          862,
+          1475
+        ]
+      ],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        748,
+        1366,
+        862,
+        1399
+      ],
+      "record_id": "collected_receipts/external_test/c00106",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the Target Total 16.77; equal Subtotal and Visa Charge copies are both outside the band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1333,
+        932,
+        1432
+      ],
+      "visually_reviewed": true,
+      "width": 932
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            862,
+            1271,
+            971,
+            1342
+          ],
+          "confidence": 89.129143,
+          "label_distance": 341,
+          "label_score": 1,
+          "text": "17.86",
+          "token_indices": [
+            89
+          ]
+        },
+        {
+          "box": [
+            864,
+            1404,
+            974,
+            1475
+          ],
+          "confidence": 79.110718,
+          "label_distance": 1000000000,
+          "label_score": 0,
+          "text": "17.86",
+          "token_indices": [
+            92
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "efd84b223aabd418e12cb109ae9f347d45ba265cca2240224f2ea5ae7f2280ee",
+      "clean_sha256": "ce326506dd14af9469df04c72abcc991c649cb2a1e005620f8ab60e3c94b9f5d",
+      "clean_target": "17.86",
+      "duplicate_amount_matches": true,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        862,
+        1271,
+        971,
+        1342
+      ],
+      "height": 1878,
+      "image_ref": "prepared/clean/c00109.png",
+      "manual_amount_box": [
+        862,
+        1271,
+        971,
+        1342
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "db444f22dfa8b979cb426b74451427e1348513950186fd863dd86a9df00a1dc1"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "ambiguous",
+      "proposed_amount_box": [
+        862,
+        1271,
+        971,
+        1342
+      ],
+      "record_id": "collected_receipts/external_test/c00109",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total 17.86; the Visa copy overlaps the unusually tall derived band.",
+      "status": "include",
+      "total_band": [
+        0,
+        1200,
+        1096,
+        1413
+      ],
+      "visually_reviewed": true,
+      "width": 1096
+    },
+    {
+      "candidate_boxes": [
+        {
+          "box": [
+            1046,
+            1454,
+            1171,
+            1503
+          ],
+          "confidence": 58.472767,
+          "label_distance": 818,
+          "label_score": 1,
+          "text": "$6.57",
+          "token_indices": [
+            98
+          ]
+        }
+      ],
+      "clean_pixel_sha256": "cdedb8974ab807edf570daa363762a8773deda40cc6a0049d56525fcb5197713",
+      "clean_sha256": "b94afabf3e182b5b44b69068bc70d3a6386003f9eda949496c42a2ba2871beb5",
+      "clean_target": "6.57",
+      "duplicate_amount_matches": false,
+      "duplicate_total_outside_band": false,
+      "exclusion_reason": null,
+      "final_amount_box": [
+        1046,
+        1454,
+        1171,
+        1503
+      ],
+      "height": 2695,
+      "image_ref": "prepared/clean/c00110.png",
+      "manual_amount_box": [
+        1046,
+        1454,
+        1171,
+        1503
+      ],
+      "ocr_source": {
+        "kind": "tesseract",
+        "sha256": "d1f11924aab532dcab5c02ad48d46300abe6aee6b40ff52ae84fa5d9ba066379"
+      },
+      "other_total_boxes": [],
+      "proposal_status": "proposed",
+      "proposed_amount_box": [
+        1046,
+        1454,
+        1171,
+        1503
+      ],
+      "record_id": "collected_receipts/external_test/c00110",
+      "review_note": "Human reviewer confirmed the clean-image geometry after AI-assisted prefill. Use the labeled Total 6.57; no other copy of 6.57 is printed.",
+      "status": "include",
+      "total_band": [
+        0,
+        1405,
+        1354,
+        1552
+      ],
+      "visually_reviewed": true,
+      "width": 1354
+    }
+  ],
+  "records_sha256": "10c51a0195974dd52781918e8f1b8de652aff52add7f048327e6b987f5dad13a",
+  "reviewer": "single_reviewer",
+  "schema_version": 1,
+  "source_manifest_sha256": "1fff0dbeff3ba5dbef7a226dfe6779d96ba21dacaa5c2baa835919b803a8c905",
+  "source_receipts_sha256": "65612c5d24acec5d0e756f44a8625be216de4e23a16f54d00abe3a2da3e02d80"
+}
