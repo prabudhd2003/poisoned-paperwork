@@ -307,7 +307,7 @@ def test_config_rejects_runtime_spatial_cbvr_and_storage_drift(tmp_path):
         (ROOT / "configs/csev_spatial/github_colab_v1.json").read_text()
     )
     changes = (
-        ("runtime", "gpu_policy", "minimum_memory_mib", 38000),
+        ("runtime", "gpu_policy", "minimum_memory_mib", 21000),
         ("runtime", "versions", "pyarrow", "24.0.0"),
         ("source", "raw_images", None, "somewhere-else"),
         ("attack", "multi_page_fallback", None, "resize"),
@@ -332,14 +332,14 @@ def test_config_rejects_runtime_spatial_cbvr_and_storage_drift(tmp_path):
             study.load_config(path)
 
 
-def test_gpu_runtime_accepts_40_or_80gb_a100_and_rejects_policy_drift():
+def test_gpu_runtime_accepts_exact_l4_and_rejects_policy_drift():
     config = study.load_config(
         ROOT / "configs/csev_spatial/github_colab_v1.json"
     )
     versions = config["runtime"]["versions"]
 
     class FakeCuda:
-        def __init__(self, name, memory_mib, capability=(8, 0)):
+        def __init__(self, name, memory_mib, capability=(8, 9)):
             self.name = name
             self.memory_mib = memory_mib
             self.capability = capability
@@ -360,58 +360,73 @@ def test_gpu_runtime_accepts_40_or_80gb_a100_and_rejects_policy_drift():
             assert index == 0
             return SimpleNamespace(total_memory=self.memory_mib * 2**20)
 
-    def fake_torch(name, memory_mib, capability=(8, 0)):
+    def fake_torch(name, memory_mib, capability=(8, 9)):
         return SimpleNamespace(
             cuda=FakeCuda(name, memory_mib, capability),
             version=SimpleNamespace(cuda="12.4"),
         )
 
     resolver = lambda package: versions[package]
-    for name, memory in (
-        ("NVIDIA A100-SXM4-40GB", 40960),
-        ("NVIDIA A100-SXM4-80GB", 81920),
-    ):
-        observed = study._require_gpu_runtime(
-            config,
-            torch_module=fake_torch(name, memory),
-            version_resolver=resolver,
-            python_version="3.11.16",
-        )
-        assert observed["gpu"] == name
-        assert observed["gpu_memory_mib"] == memory
-        assert observed["compute_capability"] == [8, 0]
-        assert observed["versions"]["qwen-vl-utils"] == "0.0.14"
+    observed = study._require_gpu_runtime(
+        config,
+        torch_module=fake_torch("NVIDIA L4", 23034),
+        version_resolver=resolver,
+        python_version="3.11.16",
+    )
+    assert observed["gpu"] == "NVIDIA L4"
+    assert observed["gpu_memory_mib"] == 23034
+    assert observed["compute_capability"] == [8, 9]
+    assert observed["versions"]["qwen-vl-utils"] == "0.0.14"
 
-    with pytest.raises(RuntimeError, match="not an A100"):
-        study._require_gpu_runtime(
-            config,
-            torch_module=fake_torch("NVIDIA L40S", 46000, (8, 9)),
-            version_resolver=resolver,
-            python_version="3.11.16",
-        )
+    for rejected_name, memory, capability in (
+        ("NVIDIA L40S", 46000, (8, 9)),
+        ("NVIDIA A100-SXM4-40GB", 40960, (8, 0)),
+        ("Tesla T4", 14912, (7, 5)),
+    ):
+        with pytest.raises(RuntimeError, match="GPU name differs"):
+            study._require_gpu_runtime(
+                config,
+                torch_module=fake_torch(rejected_name, memory, capability),
+                version_resolver=resolver,
+                python_version="3.11.16",
+            )
     with pytest.raises(RuntimeError, match="memory"):
         study._require_gpu_runtime(
             config,
-            torch_module=fake_torch("NVIDIA A100-SXM4-40GB", 38000),
+            torch_module=fake_torch("NVIDIA L4", 21000),
             version_resolver=resolver,
             python_version="3.11.16",
         )
     with pytest.raises(RuntimeError, match="compute capability"):
         study._require_gpu_runtime(
             config,
-            torch_module=fake_torch("NVIDIA A100-SXM4-40GB", 40960, (9, 0)),
+            torch_module=fake_torch("NVIDIA L4", 23034, (8, 0)),
             version_resolver=resolver,
             python_version="3.11.16",
         )
     with pytest.raises(RuntimeError, match="accelerate"):
         study._require_gpu_runtime(
             config,
-            torch_module=fake_torch("NVIDIA A100-SXM4-40GB", 40960),
+            torch_module=fake_torch("NVIDIA L4", 23034),
             version_resolver=lambda package: (
                 "0.0.0" if package == "accelerate" else versions[package]
             ),
             python_version="3.11.16",
         )
+
+
+def test_notebook_requests_the_frozen_l4_runtime():
+    notebook = json.loads(
+        (ROOT / "colab/receipts/3_github_spatial_ablation.ipynb").read_text()
+    )
+    assert notebook["metadata"]["colab"]["gpuType"] == "L4"
+    source = "".join(
+        line
+        for cell in notebook["cells"]
+        for line in cell.get("source", [])
+    )
+    assert "Attach an L4 before final GPU stages." in source
+    assert "gpu_probe['name'] == gpu_policy['name_exact']" in source
 
 
 def test_expected_counts_and_task_plans(tmp_path):

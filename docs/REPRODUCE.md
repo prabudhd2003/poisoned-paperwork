@@ -7,8 +7,10 @@ The work runs in two places, in this order:
    It runs as checkpointed Slurm jobs on L40S GPUs. Exact commands are in
    [`CARC_END_TO_END.md`](CARC_END_TO_END.md); each stage is described in `00_…` to `09_…`.
 2. **Colab studies** (`colab/`): CBVR and the other defenses on those saved attacks, the
-   attacks aimed at CBVR, resumes and Donut. Each notebook runs on one A100 (an L4 runs
-   out of memory on two-page resumes) and writes resumable results to Google Drive.
+   attacks aimed at CBVR, resumes and Donut. The completed notebooks run on one A100
+   (an L4 runs out of memory on two-page resumes). The isolated receipt spatial
+   follow-up in section 3a is separately frozen to one L4. Every notebook writes
+   resumable results to Google Drive.
 
 Everything is frozen by hash: each Colab runner records a `contract.json` (code, inputs,
 policy) and refuses to resume into a folder whose contract differs. To change anything,
@@ -139,9 +141,9 @@ DRIVE_ROOT = "/content/drive/MyDrive/REPLACE_WITH_NEW_SPATIAL_FOLDER"
 ```
 
 Run the notebook in order. Annotation may be completed on a CPU runtime. Before
-model work, the notebook and runner require an A100 with compute capability 8.0,
-BF16 support and at least 39,000 MiB reported VRAM, so either Colab's 40 GB or
-80 GB A100 variant satisfies the frozen policy:
+model work, the notebook and runner require an exact NVIDIA L4 with compute
+capability 8.9, BF16 support and at least 22,000 MiB reported VRAM. The two-receipt
+pilot is the mandatory memory-feasibility gate before full attack generation:
 
 1. at the tooling commit, clone/detach, build the pinned Python 3.11.16
    environment, run `prepare-annotations`, review all 60 clean receipts, freeze

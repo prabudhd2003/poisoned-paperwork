@@ -232,9 +232,9 @@ def load_config(path: str | Path) -> dict[str, Any]:
         raise ValueError("receipt target policy drifted")
     if config.get("runtime") != {
         "gpu_policy": {
-            "name_contains": "A100",
-            "compute_capability": [8, 0],
-            "minimum_memory_mib": 39000,
+            "name_exact": "NVIDIA L4",
+            "compute_capability": [8, 9],
+            "minimum_memory_mib": 22000,
         },
         "cuda": "12.4",
         "versions": {
@@ -1366,9 +1366,11 @@ def _require_gpu_runtime(
         raise RuntimeError("CUDA with BF16 support is required")
     policy = config["runtime"]["gpu_policy"]
     observed_name = torch.cuda.get_device_name()
-    if str(policy["name_contains"]) not in observed_name:
+    expected_name = str(policy["name_exact"])
+    if observed_name != expected_name:
         raise RuntimeError(
-            f"GPU is not an A100 allowed by the frozen policy: {observed_name!r}"
+            "GPU name differs from the frozen policy: "
+            f"{observed_name!r} != {expected_name!r}"
         )
     capability = tuple(int(value) for value in torch.cuda.get_device_capability())
     expected_capability = tuple(int(value) for value in policy["compute_capability"])
@@ -1380,7 +1382,7 @@ def _require_gpu_runtime(
     memory_mib = int(properties.total_memory) // 2**20
     if memory_mib < int(policy["minimum_memory_mib"]):
         raise RuntimeError(
-            "GPU memory is below the frozen A100 minimum: "
+            "GPU memory is below the frozen minimum: "
             f"{memory_mib} MiB < {policy['minimum_memory_mib']} MiB"
         )
     expected_cuda = config["runtime"]["cuda"]

@@ -23,12 +23,12 @@
   },
   "runtime": {
     "gpu_policy": {
-      "name_contains": "A100",
+      "name_exact": "NVIDIA L4",
       "compute_capability": [
         8,
-        0
+        9
       ],
-      "minimum_memory_mib": 39000
+      "minimum_memory_mib": 22000
     },
     "cuda": "12.4",
     "versions": {

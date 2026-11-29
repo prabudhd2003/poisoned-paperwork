@@ -179,11 +179,11 @@ After a Colab reset, rerun `prepare` with the identical commit/config/output to
 rebuild ephemeral RGB files under `WORK`; the persistent contract must compare
 identically.
 
-The configured CUDA/BF16 policy accepts an A100 with compute capability 8.0
-and at least 39,000 MiB of memory, covering Colab's 40 GB and 80 GB A100
-variants. The notebook performs the exact gate after annotation and before
-model work; the runner repeats it for every GPU command. A different
-accelerator is a failure, not permission to loosen a live run in place.
+The configured CUDA/BF16 policy accepts only an exact NVIDIA L4 with compute
+capability 8.9 and at least 22,000 MiB of reported memory. The notebook performs
+the exact gate after annotation and before model work; the runner repeats it for
+every GPU command. A different accelerator is a failure, not permission to
+loosen a live run in place.
 
 ## Stage C: baseline and development pilot
 
@@ -210,7 +210,10 @@ denominator. Then run the two-development-receipt pilot:
 
 Repeat `pilot` until it reports complete. Its expected grid is 110 cases: two
 clean receipts plus 18 development attacks under original and five spatial
-conditions. Review its runtime and GPU memory before committing to the full run.
+conditions. This is the mandatory L4 memory-feasibility gate. Review its runtime
+and recorded peak GPU memory before committing to the full run. If it runs out of
+memory, stop and create a separately reviewed protocol or use larger hardware;
+do not reduce pixels, precision, EOT samples, steps, or attack budgets in place.
 
 ## Stage D: regenerate and evaluate the attacks
 
