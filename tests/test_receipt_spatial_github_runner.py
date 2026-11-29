@@ -1298,6 +1298,8 @@ def test_overnight_notebook_is_isolated_restart_safe_and_exactly_reduced():
     }
     source = "\n".join(cells.values())
 
+    assert "FROZEN_COMMIT = 'bd68603bb9ee1d42434fcc0a8a5bed180acd67ee'" in source
+    assert "REPLACE_WITH_OVERNIGHT" not in source
     assert "configs/csev_spatial/github_colab_overnight_v1.json" in source
     assert "receipt_spatial_github_overnight_v1" in source
     assert "/content/drive/MyDrive/receipt-spatial-github-overnight-v1" in source
