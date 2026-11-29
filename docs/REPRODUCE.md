@@ -195,6 +195,16 @@ exploratory variant” section of
 counts, gates, and restart rules. These results are exploratory and must not be
 pooled with the full 44-receipt attack study.
 
+If Colab cannot allocate an L4, the separately frozen T4 adaptation is
+`colab/receipts/5_github_spatial_overnight_t4.ipynb` with
+`configs/csev_spatial/github_colab_overnight_t4_v1.json`. It uses FP16 and a
+501,760-pixel processor cap under a new study ID and Drive root, while retaining
+the 10-receipt attack cohort size, three families, epsilon 8, 100 steps, all 45
+clean evaluations, and the 225-case final grid. It freezes ten from the actual
+T4 clean-correct population after requiring at least ten eligible receipts.
+This hardware-adapted run is exploratory and is not interchangeable with the
+L4 protocol.
+
 ## 4. Colab: resumes
 
 On CARC, after the standard resume attack has merged:

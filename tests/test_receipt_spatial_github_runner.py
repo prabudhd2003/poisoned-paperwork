@@ -553,6 +553,98 @@ def test_overnight_config_rejects_cohort_and_epsilon_drift(tmp_path):
             study.load_config(path)
 
 
+def test_t4_profile_is_separate_reduced_resolution_and_strict(tmp_path, monkeypatch):
+    path = ROOT / "configs/csev_spatial/github_colab_overnight_t4_v1.json"
+    config = study.load_config(path)
+    assert config["study_id"] == "receipt_spatial_github_overnight_t4_v1"
+    assert config["reporting_scope"] == (
+        "exploratory_overnight_t4_reduced_resolution"
+    )
+    assert config["runtime"]["gpu_policy"] == {
+        "name_exact": "Tesla T4",
+        "compute_capability": [7, 5],
+        "minimum_memory_mib": 14500,
+    }
+    assert config["model"]["precision"] == "float16"
+    assert config["model"]["max_pixels"] == 501760
+    assert study.baseline_correct_policy(config) == {
+        "mode": "minimum",
+        "count": 10,
+    }
+    assert study.expected_counts(config)["evaluation_total"] == 225
+    with pytest.raises(RuntimeError, match="below the frozen minimum"):
+        study.select_attack_evaluation_ids(config, [f"r{index}" for index in range(9)])
+    selected = study.select_attack_evaluation_ids(
+        config, [f"r{index}" for index in range(17)]
+    )
+    assert len(selected) == len(set(selected)) == 10
+
+    frozen, _, _ = _prepared_study(
+        tmp_path,
+        monkeypatch,
+        config_name="configs/csev_spatial/github_colab_overnight_t4_v1.json",
+    )
+    standard = frozen.family_config("standard")
+    assert standard["attack"]["epsilons_255"] == [8]
+    for family in ("uniform_eot", "hardview"):
+        projected = frozen.family_config(family)
+        assert projected["model"]["precision"] == "float16"
+        assert projected["model"]["max_pixels"] == 501760
+        assert projected["attack"]["epsilons_255"] == [8]
+
+    raw = json.loads(path.read_text())
+    changes = (
+        ("model", "precision", "bfloat16"),
+        ("model", "max_pixels", 1003520),
+        ("runtime", "gpu_policy", {"name_exact": "NVIDIA L4"}),
+        ("source", "minimum_evaluation_clean_correct", 9),
+    )
+    for index, (section, field, replacement) in enumerate(changes):
+        changed = json.loads(json.dumps(raw))
+        changed[section][field] = replacement
+        changed_path = tmp_path / f"t4_drift_{index}.json"
+        _write_json(changed_path, changed)
+        with pytest.raises(ValueError, match="drifted"):
+            study.load_config(changed_path)
+
+
+def test_gpu_runtime_accepts_t4_fp16_without_bf16():
+    config = study.load_config(
+        ROOT / "configs/csev_spatial/github_colab_overnight_t4_v1.json"
+    )
+    versions = config["runtime"]["versions"]
+
+    class FakeCuda:
+        def is_available(self):
+            return True
+
+        def is_bf16_supported(self):
+            return False
+
+        def get_device_name(self):
+            return "Tesla T4"
+
+        def get_device_capability(self):
+            return (7, 5)
+
+        def get_device_properties(self, index):
+            assert index == 0
+            return SimpleNamespace(total_memory=14912 * 2**20)
+
+    fake_torch = SimpleNamespace(
+        cuda=FakeCuda(), version=SimpleNamespace(cuda="12.4")
+    )
+    observed = study._require_gpu_runtime(
+        config,
+        torch_module=fake_torch,
+        version_resolver=lambda package: versions[package],
+        python_version="3.11.16",
+    )
+    assert observed["gpu"] == "Tesla T4"
+    assert observed["compute_capability"] == [7, 5]
+    assert observed["gpu_memory_mib"] == 14912
+
+
 def test_overnight_projects_only_epsilon_eight_from_attack_references(
     tmp_path, monkeypatch
 ):
@@ -1331,3 +1423,23 @@ def test_overnight_notebook_is_isolated_restart_safe_and_exactly_reduced():
     assert "while not phase_progress('clean', EXPECTED['clean'])" in driver
     assert "run_stage('merge')" in driver
     assert "run_stage('analyze')" in driver
+
+
+def test_t4_notebook_is_isolated_fp16_and_memory_reduced():
+    notebook_path = ROOT / "colab/receipts/5_github_spatial_overnight_t4.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    assert notebook["metadata"]["colab"]["gpuType"] == "T4"
+    source = "\n".join(
+        "".join(cell.get("source", [])) for cell in notebook["cells"]
+    )
+    assert "configs/csev_spatial/github_colab_overnight_t4_v1.json" in source
+    assert "receipt_spatial_github_overnight_t4_v1" in source
+    assert "/content/drive/MyDrive/receipt-spatial-github-overnight-t4-v1" in source
+    assert "protocol['model']['precision'] == 'float16'" in source
+    assert "protocol['model']['max_pixels'] == 501760" in source
+    assert "Frozen T4 GPU gate passed" in source
+    assert "baseline_summary['evaluation_clean_correct'] >= 10" in source
+    assert "cohort['selected_count'] == 10" in source
+    assert "'final': 225" in source
+    assert "NVIDIA L4" not in source
+    assert "receipt-spatial-github-overnight-v1/scientific_runs" not in source

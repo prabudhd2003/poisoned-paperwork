@@ -381,3 +381,25 @@ the overnight notebook at the full-study output.
 These results are exploratory. Report their 10-receipt attack cohort and
 225-case final grid explicitly; do not pool them with or present them as the
 full 44-receipt attack study.
+
+### T4 hardware-adapted variant
+
+When an L4 is unavailable, use
+`colab/receipts/5_github_spatial_overnight_t4.ipynb` with
+`configs/csev_spatial/github_colab_overnight_t4_v1.json`. This is a third,
+separate contract and Drive root
+(`/content/drive/MyDrive/receipt-spatial-github-overnight-t4-v1`), not a GPU
+fallback inside either L4 study.
+
+The T4 profile requires exact `Tesla T4` capability 7.5 and at least 14,500 MiB
+reported VRAM. To fit that device, it uses FP16 and lowers Qwen's processor cap
+from 1,003,520 to 501,760 pixels. The model revision, prompt, target, 10-receipt
+selection, three families, epsilon 8, 100 steps, all 45 clean evaluations,
+spatial methods, and `60/38/30/30/45/150/225` grids remain unchanged.
+
+Because FP16 and the lower input resolution can alter clean predictions, this
+profile requires at least 10 clean-correct evaluation receipts rather than
+claiming L4's 44/45 parity. It freezes the observed baseline-correct population,
+its digest, and the deterministic selected ten before any attack. The pilot is
+the fail-closed T4 memory check. T4 results are hardware-adapted exploratory
+results and must not be pooled with or represented as L4 results.

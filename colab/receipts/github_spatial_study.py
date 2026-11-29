@@ -38,6 +38,8 @@ DEFAULT_CONFIG = "configs/csev_spatial/github_colab_v1.json"
 FULL_STUDY_ID = "receipt_spatial_github_v1"
 OVERNIGHT_STUDY_ID = "receipt_spatial_github_overnight_v1"
 OVERNIGHT_REPORTING_SCOPE = "exploratory_overnight"
+T4_STUDY_ID = "receipt_spatial_github_overnight_t4_v1"
+T4_REPORTING_SCOPE = "exploratory_overnight_t4_reduced_resolution"
 OVERNIGHT_ATTACK_SELECTION = {
     "policy": "seeded_sha256_over_baseline_correct_evaluation",
     "tag": "spatial-overnight-evaluation-v1",
@@ -191,16 +193,21 @@ def load_config(path: str | Path) -> dict[str, Any]:
     if config.get("execution_class") != "isolated_colab_posthoc":
         raise ValueError("this runner requires execution_class=isolated_colab_posthoc")
     study_id = config.get("study_id")
-    if study_id not in {FULL_STUDY_ID, OVERNIGHT_STUDY_ID}:
+    if study_id not in {FULL_STUDY_ID, OVERNIGHT_STUDY_ID, T4_STUDY_ID}:
         raise ValueError("unexpected spatial study ID")
     if study_id == FULL_STUDY_ID:
         if "attack_selection" in config or "reporting_scope" in config:
             raise ValueError("full-study selection/reporting contract drifted")
-    elif (
+    elif study_id == OVERNIGHT_STUDY_ID and (
         config.get("attack_selection") != OVERNIGHT_ATTACK_SELECTION
         or config.get("reporting_scope") != OVERNIGHT_REPORTING_SCOPE
     ):
         raise ValueError("overnight selection/reporting contract drifted")
+    elif study_id == T4_STUDY_ID and (
+        config.get("attack_selection") != OVERNIGHT_ATTACK_SELECTION
+        or config.get("reporting_scope") != T4_REPORTING_SCOPE
+    ):
+        raise ValueError("T4 selection/reporting contract drifted")
     if config.get("seed") != 566 or config.get("logical_shards") != 5:
         raise ValueError("seed and five logical shards are frozen")
     source = config.get("source", {})
@@ -221,6 +228,12 @@ def load_config(path: str | Path) -> dict[str, Any]:
         "expected_evaluation_clean_correct": 44,
         "reference_plan_clean_hash_policy": "metadata_only",
     }
+    if study_id == T4_STUDY_ID:
+        expected_source = {
+            **expected_source,
+            "minimum_evaluation_clean_correct": 10,
+        }
+        expected_source.pop("expected_evaluation_clean_correct")
     if source != expected_source:
         raise ValueError("frozen GitHub source contract drifted")
     expected_model = {
@@ -231,6 +244,12 @@ def load_config(path: str | Path) -> dict[str, Any]:
         "min_pixels": 200704,
         "max_pixels": 1003520,
     }
+    if study_id == T4_STUDY_ID:
+        expected_model = {
+            **expected_model,
+            "precision": "float16",
+            "max_pixels": 501760,
+        }
     if config.get("model") != expected_model:
         raise ValueError("pinned Qwen model/processor settings drifted")
     expected_prompt = (
@@ -247,7 +266,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
         "decimal_arithmetic": True,
     }:
         raise ValueError("receipt target policy drifted")
-    if config.get("runtime") != {
+    expected_runtime = {
         "gpu_policy": {
             "name_exact": "NVIDIA L4",
             "compute_capability": [8, 9],
@@ -271,7 +290,17 @@ def load_config(path: str | Path) -> dict[str, Any]:
             "torchvision": "0.21.0+cu124",
             "transformers": "5.17.0",
         },
-    }:
+    }
+    if study_id == T4_STUDY_ID:
+        expected_runtime = {
+            **expected_runtime,
+            "gpu_policy": {
+                "name_exact": "Tesla T4",
+                "compute_capability": [7, 5],
+                "minimum_memory_mib": 14500,
+            },
+        }
+    if config.get("runtime") != expected_runtime:
         raise ValueError("pinned Colab runtime drifted")
     expected_attack = {
         "families": ["standard", "uniform_eot", "hardview"],
@@ -284,7 +313,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
         "loss_type": "cross_entropy",
         "multi_page_fallback": "none",
     }
-    if study_id == OVERNIGHT_STUDY_ID:
+    if study_id in {OVERNIGHT_STUDY_ID, T4_STUDY_ID}:
         expected_attack = {
             **expected_attack,
             "epsilons_255": [8],
@@ -676,12 +705,48 @@ def prepare_inputs(
     return result
 
 
+def baseline_correct_policy(config: dict[str, Any]) -> dict[str, int | str]:
+    """Return the frozen clean-correct gate for the active hardware profile."""
+
+    source = config["source"]
+    if "expected_evaluation_clean_correct" in source:
+        return {
+            "mode": "exact",
+            "count": int(source["expected_evaluation_clean_correct"]),
+        }
+    return {
+        "mode": "minimum",
+        "count": int(source["minimum_evaluation_clean_correct"]),
+    }
+
+
+def validate_baseline_correct_count(config: dict[str, Any], observed: int) -> None:
+    policy = baseline_correct_policy(config)
+    evaluation = int(config["source"]["expected_evaluation_receipts"])
+    count = int(policy["count"])
+    if observed > evaluation:
+        raise RuntimeError("clean-correct baseline count exceeds the evaluation role")
+    if policy["mode"] == "exact" and observed != count:
+        raise RuntimeError(
+            f"evaluation baseline parity failed: {observed} clean-correct instead of {count}"
+        )
+    if policy["mode"] == "minimum" and observed < count:
+        raise RuntimeError(
+            "evaluation baseline eligibility failed: "
+            f"{observed} clean-correct is below the frozen minimum {count}"
+        )
+
+
 def attack_evaluation_count(config: dict[str, Any]) -> int:
     """Return the prospectively frozen receipt denominator for attack stages."""
 
-    source_count = int(config["source"]["expected_evaluation_clean_correct"])
+    source_count = int(config["source"]["expected_evaluation_receipts"])
     selection = config.get("attack_selection")
-    count = source_count if selection is None else selection.get("count")
+    count = (
+        int(baseline_correct_policy(config)["count"])
+        if selection is None
+        else selection.get("count")
+    )
     if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= source_count:
         raise ValueError("attack evaluation count is outside the clean-correct cohort")
     return count
@@ -742,12 +807,7 @@ def select_attack_evaluation_ids(
     ids = sorted(str(record_id) for record_id in baseline_correct_ids)
     if len(ids) != len(set(ids)):
         raise RuntimeError("baseline-correct evaluation IDs contain duplicates")
-    expected_clean = int(config["source"]["expected_evaluation_clean_correct"])
-    if len(ids) != expected_clean:
-        raise RuntimeError(
-            "evaluation baseline parity failed before attack selection: "
-            f"{len(ids)} clean-correct instead of {expected_clean}"
-        )
+    validate_baseline_correct_count(config, len(ids))
     selection = config.get("attack_selection")
     if selection is None:
         return ids
@@ -1277,10 +1337,22 @@ class Study:
         return {str(record["record_id"]): record for record in self.annotations["records"]}
 
     def family_config(self, family: str) -> dict[str, Any]:
+        reference_model = {
+            **self.config["model"],
+            "precision": "bfloat16",
+            "max_pixels": 1003520,
+        }
+        projected_model = {
+            **reference_model,
+            "precision": self.config["model"]["precision"],
+            "max_pixels": self.config["model"]["max_pixels"],
+        }
+        if projected_model != self.config["model"]:
+            raise RuntimeError("active Qwen model projection drifted")
         if family == "standard":
             reference = read_json(self.paths["standard_reference"])
             model = reference.get("model", {})
-            if model != self.config["model"]:
+            if model != reference_model:
                 raise RuntimeError("standard attack model settings drifted")
             source_attack = reference.get("attack", {})
             if source_attack != {
@@ -1361,12 +1433,13 @@ class Study:
         }.items():
             if settings.get(field) != expected:
                 raise RuntimeError(f"{family} reference {field} drifted")
-        if value.get("model") != self.config["model"]:
+        if value.get("model") != reference_model:
             raise RuntimeError(f"{family} model settings drifted")
         if value.get("processor_tolerance") != self.config["processor_tolerance"]:
             raise RuntimeError(f"{family} processor tolerance drifted")
         value["attack"]["epsilons_255"] = active_epsilons
         value["attack"]["step_size_255"] = projected_steps
+        value["model"] = projected_model
         return value
 
     def preflight(self) -> dict[str, Any]:
@@ -1451,11 +1524,7 @@ class Study:
         )
         if ids != observed:
             raise RuntimeError("eligible evaluation manifest differs from baseline records")
-        expected = int(self.config["source"]["expected_evaluation_clean_correct"])
-        if len(ids) != expected:
-            raise RuntimeError(
-                f"eligible evaluation manifest has {len(ids)} IDs instead of {expected}"
-            )
+        validate_baseline_correct_count(self.config, len(ids))
         return [str(value) for value in ids]
 
     def attack_cohort_manifest(self) -> dict[str, Any] | None:
@@ -1549,8 +1618,13 @@ def _require_gpu_runtime(
     except ImportError as exc:
         raise RuntimeError("the pinned Colab GPU environment is not installed") from exc
     torch = torch_module
-    if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required")
+    precision = str(config["model"]["precision"])
+    if precision == "bfloat16" and not torch.cuda.is_bf16_supported():
         raise RuntimeError("CUDA with BF16 support is required")
+    if precision not in {"bfloat16", "float16"}:
+        raise RuntimeError("unsupported frozen CUDA precision")
     policy = config["runtime"]["gpu_policy"]
     observed_name = torch.cuda.get_device_name()
     expected_name = str(policy["name_exact"])
@@ -1806,15 +1880,8 @@ def _merge_baseline(study: Study, contract: str) -> dict[str, Any]:
     eligible_development = sorted(
         record["record_id"] for record in development if record["clean_correct"]
     )
-    expected_clean_correct = int(
-        study.config["source"]["expected_evaluation_clean_correct"]
-    )
-    if len(eligible_evaluation) != expected_clean_correct:
-        raise RuntimeError(
-            "evaluation baseline parity failed: "
-            f"{len(eligible_evaluation)} clean-correct instead of "
-            f"{expected_clean_correct}"
-        )
+    clean_correct_policy = baseline_correct_policy(study.config)
+    validate_baseline_correct_count(study.config, len(eligible_evaluation))
     attack_cohort = select_attack_evaluation_ids(
         study.config, eligible_evaluation
     )
@@ -1843,7 +1910,7 @@ def _merge_baseline(study: Study, contract: str) -> dict[str, Any]:
         "development_clean_correct": len(eligible_development),
         "evaluation": len(evaluation),
         "evaluation_clean_correct": len(eligible_evaluation),
-        "expected_evaluation_clean_correct": expected_clean_correct,
+        "evaluation_clean_correct_policy": clean_correct_policy,
         "attack_cohort_receipts": len(attack_cohort),
         "attack_cohort_sha256": cohort_artifact["artifact_sha256"],
     }
