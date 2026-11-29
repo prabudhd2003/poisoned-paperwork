@@ -966,4 +966,6 @@ def test_colab_setup_keeps_large_remote_transfers_out_of_browser_output():
     environment = cells["envsetup"]
     assert "runtime-install.log" in environment
     assert "quiet_checked" in environment
+    assert "UV_VERSION = '0.13.10'" in environment
+    assert "['uv', 'python', 'install', '--quiet', versions['python']]" in environment
     assert "checked([sys.executable" not in environment

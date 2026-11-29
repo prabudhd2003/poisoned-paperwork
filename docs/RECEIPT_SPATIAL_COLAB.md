@@ -83,6 +83,9 @@ runs Git quietly, and saves detailed output under
 `setup_evidence/<commit>/git-checkout.log`. Runtime-install output is similarly
 saved as `runtime-install.log`. A cell may remain busy for several minutes while
 showing only one status line; that is expected and does not use the laptop GPU.
+The bootstrap pins `uv 0.13.10`, explicitly downloads CPython 3.11.16, and only
+then creates the environment; this is required because current Colab images no
+longer provide that interpreter themselves.
 
 If setup was interrupted, choose **Runtime > Disconnect and delete runtime**
 before retrying. This clears the incomplete ephemeral `/content` checkout while
