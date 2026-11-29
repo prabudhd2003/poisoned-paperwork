@@ -1432,6 +1432,8 @@ def test_t4_notebook_is_isolated_fp16_and_memory_reduced():
     source = "\n".join(
         "".join(cell.get("source", [])) for cell in notebook["cells"]
     )
+    assert "FROZEN_COMMIT = 'd89438991badfe9020e845cf656421f136a5dde2'" in source
+    assert "REPLACE_WITH_T4" not in source
     assert "configs/csev_spatial/github_colab_overnight_t4_v1.json" in source
     assert "receipt_spatial_github_overnight_t4_v1" in source
     assert "/content/drive/MyDrive/receipt-spatial-github-overnight-t4-v1" in source
